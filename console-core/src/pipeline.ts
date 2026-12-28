@@ -191,12 +191,13 @@ export function buildPipeline(
     if (o.gate_id) outcomeByGateId.set(o.gate_id, o.status ?? "pending");
   }
 
-  // Which gates caused a route-back (those stages are "failed")
+  // Keep route-back history even after a later explicit pass resolves the failure.
   const routeBackGateIds = new Set<string>();
   const routeBackEdges: PipelineEdge[] = [];
   for (const t of transitions) {
     if (t.type === "route_back" && t.gate_id) {
-      routeBackGateIds.add(t.gate_id);
+      const outcome = outcomeByGateId.get(t.gate_id);
+      if (outcome !== "pass" && outcome !== "passed") routeBackGateIds.add(t.gate_id);
       // Determine the step that owns this gate
       const gateDef = gateDefs[t.gate_id];
       const fromStep = gateDef?.step ?? t.from_step ?? "";
@@ -458,7 +459,8 @@ function computeStageReason(
       if (unmetPreds.length > 0) {
         return `Waiting on: ${unmetPreds.join(", ")}`;
       }
-      return "Waiting on predecessor stages";
+      const waiting = gates.find(g => g.status === "waiting" || g.status === "pending");
+      return waiting ? `Awaiting evidence for ${waiting.id}` : "Blocked";
     }
     case "current": {
       if (gates.length === 0) {
@@ -501,8 +503,8 @@ function gateOutcomeStatus(
     const s = outcomeByGateId.get(gateId)!;
     // Normalise known outcome values
     if (s === "passed" || s === "pass") return "passed";
-    if (s === "failed" || s === "fail") return "failed";
-    if (s === "waiting") return "waiting";
+    if (s === "failed" || s === "fail" || s === "route-back") return "failed";
+    if (s === "waiting" || s === "block") return "waiting";
     return s;
   }
   // A gate that caused a route-back without an explicit outcome is "failed"

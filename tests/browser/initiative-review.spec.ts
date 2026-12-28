@@ -76,3 +76,20 @@ test("operator can distinguish failures from absent evidence on a phone", async 
   await expect(page.getByText("0 of 3 checks passed at review")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("one example distinguishes failure from missing evidence and offers no real handoff", async ({page}) => {
+  const { exampleReview } = await import("../../console-server/src/console-foundation/review-example");
+  await page.route("**/review.json", route => route.fulfill({
+    headers: { "X-Console-Example": "fictional" }, json: exampleReview(Date.now())
+  }));
+  await page.goto("/review");
+  await expect(page.getByText(/Fictional checkout example/)).toBeVisible();
+  await expect(page.getByText("3 of 5 checks passed at review")).toBeVisible();
+  await expect(page.getByRole("article")).toContainText("Compare a paid order");
+  await page.getByRole("button", {name: "Missing or stale"}).click();
+  await expect(page.getByRole("article")).toContainText("phone recording");
+  await page.getByRole("button", {name: "Checkout →"}).click();
+  await expect(page.getByRole("article")).toContainText("Receipt includes delivery fee");
+  await expect(page.getByRole("link")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

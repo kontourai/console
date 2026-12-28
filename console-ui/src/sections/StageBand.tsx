@@ -7,7 +7,7 @@ export function StageBand({ state }: { state: OperatingState }) {
     <section className="stage-band" aria-label="Current stage">
       <div>
         <p className="section-label">Current Stage</p>
-        <h2>{state.currentStage || "No stage reported."}</h2>
+        <h2>{state.currentStage?.replace(/^Current state: /, "") || "No stage reported."}</h2>
       </div>
       <div className="stage-metrics">
         <Metric label="accepted" value={state.source?.acceptedEventCount ?? 0} />

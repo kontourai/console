@@ -1,3 +1,4 @@
+import { exampleReview } from "./review-example";
 import { parseInitiativeReview } from "@kontourai/console-core";
 import http = require("node:http");
 import fs = require("node:fs");
@@ -127,6 +128,14 @@ export function resolveUiDistDir(env: NodeJS.ProcessEnv = process.env): string {
 // Local review has no hub, tenant, telemetry store, record sink or write routes.
 // Reuse the packaged UI and static path checks. Never consult a configured UI override.
 export function createReviewServer(input: unknown): Server {
+  return localReview(input, false);
+}
+
+export function createExampleReviewServer(): Server {
+  return localReview(exampleReview(Date.now()), true);
+}
+
+function localReview(input: unknown, demo: boolean): Server {
   const review = parseInitiativeReview(structuredClone(input));
   const dist = resolveUiDistDir({});
   const server = http.createServer((req, res) => {
@@ -144,7 +153,11 @@ export function createReviewServer(input: unknown): Server {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     res.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
-    if (req.url === "/review.json") { writeJson(res, 200, review); return; }
+    if (req.url === "/review.json") {
+      if (demo) res.setHeader("X-Console-Example", "fictional");
+      writeJson(res, 200, review);
+      return;
+    }
     if (req.url === "/") { res.writeHead(302, { location: "/review" }).end(); return; }
     if (req.url === "/review" || /^\/assets\/[a-z0-9_.-]+$/i.test(req.url || "")) {
       void serveStaticAsset(dist, req.url!, res, { mode: "local" }).then(served => {

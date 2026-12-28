@@ -602,3 +602,21 @@ test("buildPipeline: trust.bundle expect label falls back to claimType when no d
   // No description; label falls back to claimType (since claimType is defined)
   assert.equal(expect_.label, "quality.tests");
 });
+
+test("a resolved route-back remains in history without marking the recovered stage failed", () => {
+  for (const dag of [false, true]) {
+    const definition = {
+      ...sampleDefinition.spec,
+      steps: [...sampleDefinition.spec.steps.slice(0, 2), { id: "verify", next: "publish" },
+        { id: "publish", next: null, needs: dag ? ["verify"] : [] }],
+    };
+    const pipeline = buildPipeline(definition, {
+      ...sampleState, current_step: "publish",
+      transitions: [{ type: "route_back", from_step: "verify", to_step: "implement", gate_id: "verify-gate" }],
+      gate_outcomes: [{ gate_id: "verify-gate", status: "pass" }],
+    });
+    assert.equal(pipeline.stages[2].status, "passed");
+    assert.equal(pipeline.stages[3].status, "current");
+    assert.ok(pipeline.edges.some(e => e.kind === "route-back" && e.from === "verify"));
+  }
+});

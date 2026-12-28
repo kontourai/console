@@ -8,6 +8,7 @@ import { useTheme } from "../hooks/useTheme";
 export default function LocalReview() {
   const { theme, toggleTheme } = useTheme();
   const [review, setReview] = useState<InitiativeReview | null>(null);
+  const [demo, setDemo] = useState(false);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState("");
@@ -17,6 +18,7 @@ export default function LocalReview() {
     fetch("/review.json", { cache: "no-store", credentials: "omit", redirect: "error", signal: request.signal })
       .then(response => {
         if (!response.ok) throw new Error("Review unavailable");
+        if (!request.signal.aborted) setDemo(response.headers.get("X-Console-Example") === "fictional");
         return response.json();
       }).then(data => {
         if (request.signal.aborted) return;
@@ -47,15 +49,19 @@ export default function LocalReview() {
   });
   const focus = (visible.find(row => row.project.name === selected) ?? visible[0])?.project;
   const stale = now >= refreshBy;
+  const first = projects[0];
+  const next = first.failures ? "Check a failed or invalid result first" :
+    first.evidence ? "Ask for current evidence" : null;
   return <main className="shell local-review">
     <header className="review-mast">
       <ConsoleIcon size={26} title="Kontour Console" />
       <strong>Kontour Console</strong><span>Local snapshot</span>
       <button type="button" className="ov-link" onClick={toggleTheme}>{theme === "dark" ? "Light" : "Dark"} theme</button>
     </header>
+    {demo && <p className="review-example">Fictional checkout example · No live checks or outside links</p>}
     <section className="review-brief" aria-label="Portfolio at review">
       <div>
-        <p className="console-kicker">Portfolio review</p>
+        <p className="console-kicker">{demo ? "Which release needs attention first?" : "Portfolio review"}</p>
         <h1>{!total ? "Rehearsals only" : !open ? "All checks passed at review" :
           open + (open === 1 ? " open check" : " open checks")}</h1>
         <p role="status">{stale ? "Refresh due. Review again before acting." :
@@ -71,6 +77,10 @@ export default function LocalReview() {
         <p>Rehearsals excluded · {new Date(observedAt).toLocaleString()}</p>
       </div>}
     </section>
+    {!stale && next && <div className="review-priority">
+      <strong>{next}</strong>
+      <button type="button" onClick={() => { setFilter("All"); setSelected(first.project.name); }}>{first.project.name} →</button>
+    </div>}
     <div className="review-browser">
       <section aria-label="Project selection">
         <div role="group" aria-label="Filter projects">
@@ -92,7 +102,8 @@ export default function LocalReview() {
       </section>
       <section id="project-focus" aria-live="polite">
         {focus ? <ProjectReviewView key={focus.name} project={focus} observedAt={observedAt} refreshBy={refreshBy} now={now}
-          handoff={<a href={focus.href} target="_blank" rel="noreferrer noopener">Open {new URL(focus.href).hostname} ↗</a>} />
+          handoff={demo ? <small>{focus === first.project ? "Next, choose Delivery tracker to see where evidence is missing." :
+            "Compare the reported checks below. Each project supplies its own next step."}</small> : <a href={focus.href} target="_blank" rel="noreferrer noopener">Open {new URL(focus.href).hostname} ↗</a>} />
           : <p>No projects match this filter.</p>}
       </section>
     </div>

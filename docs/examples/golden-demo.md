@@ -1,34 +1,67 @@
-# Golden Demo: One Run Across The Suite
+# Follow a blocked run through recovery
 
-`scripts/golden-demo.ts` runs the whole Kontour story end to end on the **published packages** — nothing mocked, nothing replayed:
+The checkout task, failing test result and reviewer decisions are fictional.
+Flow evaluates the gates, Survey projects the decisions, and Surface validates the
+bundles. Console displays the events accepted by a local hub.
 
-1. Installs `@kontourai/flow` and `@kontourai/survey` from npm into a temp workspace.
-2. Starts a real Flow agent-dev run and passes the plan and implement gates with trust artifacts.
-3. Fails verification — the gate routes the run back to implement with an attempt budget.
-4. Projects a real Survey `ReviewOutcome` through `flowTrustArtifactFromReviewOutcome` and attaches it with `--supersede`, recovering the gate.
-5. Prints the resume contract any future session would read.
-6. Emits a `kontour.console.event` to the local hub at every transition, derived from the run's actual `state.json` — so the Console operating plane renders the run live as it happens.
+## Run the example
 
-![Terminal recording of the golden demo: gated run, route-back, Survey-reviewed recovery, resume](../assets/golden-demo.gif)
-
-![Console operating plane rendering the golden run live at the publish step](../assets/golden-demo-console.png)
-
-## Run it
+Use Node 24 and an empty local hub reserved for examples. From a checkout with
+dependencies installed, start this in one terminal.
 
 ```sh
-# terminal 1: hub + UI
-npm run dev:local
+npm run build
+npx --yes --package @kontourai/console@2.10.0 kontour serve --host 127.0.0.1 --port 3737 --kontour-root "$(mktemp -d)"
+```
 
-# terminal 2
+Open [Operate](http://127.0.0.1:3737/operate). In another terminal run the following from the checkout.
+
+```sh
 node --import tsx scripts/golden-demo.ts
 ```
 
-Set `GOLDEN_DEMO_FAST=1` to skip the narrative pacing. Re-record the GIF with `vhs scripts/golden-demo.tape` after the script or CLI output changes.
+The script installs Flow 6.0.1, Survey 9.2.1 and Surface 6.3.0 into a temporary directory.
+It checks each outcome in Flow’s run file and sends it through the bridge built from this checkout.
+It reads the run ID and stage back from the hub after each delivery and stops on a mismatch.
+A different local port can be set with `KONTOUR_HUB_URL`.
 
-## Bridging without the script
+| Stage | What to look for |
+| --- | --- |
+| Implement | A missing scoped diff blocks the step. |
+| Verify | A sample review lets the workflow reach verification. |
+| Return to implement | A fictional failed command sends the run back. |
+| Verify again | A fresh implementation review advances the run. |
+| Publish | The verification review supersedes the failed record. The resume command reports the publish step. |
 
-The demo script emits its own events for narrative pacing. For real work, `kontour-flow-bridge --flow-root .kontourai/flow --watch` derives the same events from any Flow run's files directly — see the README's *Bridge a real Flow run* section.
+Nothing is published. The sample exercises the workflow contracts. It cannot show
+that a real diff was correct or a real test suite passed. The pipeline and the hub’s
+separate gate records come from different inputs.
 
-## Boundaries
+The script removes its temporary workspace on exit. Stop the demo hub when done.
+Use a fresh demo hub to repeat the exercise so previous event identities cannot
+stand in for a new delivery.
 
-The demo is a consumer of public contracts only: the Flow CLI and run files, Survey's published adapter, and the hub's `/records` endpoint. Console renders what the products emitted; it does not decide gate outcomes, own review semantics, or invent state.
+## Check the fix against the published bridge
+
+A reviewer needs to know whether a job really resumed. The step name alone
+can match even when Console missed the earlier failure. Run this from the
+repository root with Node 24, dependencies installed, a clean server and core
+checkout, and a Git base you want to compare against.
+
+```sh
+node --import tsx scripts/review-recovery.ts origin/main /tmp/console-recovery.html
+```
+
+Choose a new output filename each time. This builds the local checkout and
+starts two disposable loopback hubs. It sends the same five Flow checkpoints
+through the published Console 2.10.0 bridge and the locally built bridge.
+Open the resulting offline page to compare the current step, the evaluated
+stage’s status and whether the return to implementation was recorded. Expand
+the third row to see why matching step names can still disagree.
+
+The Git comparison lists committed paths and line counts between your base
+and HEAD. It does not identify the release commit or certify that the changes
+were in scope. Keep reports private when filenames are sensitive. A missing
+checkpoint stops the comparison. A failed recovery produces a report and a
+nonzero exit. The test covers one run with fictional evidence, with no merge,
+publication or change to a running operator hub.

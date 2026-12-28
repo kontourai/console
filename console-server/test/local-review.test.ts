@@ -28,3 +28,20 @@ test("local review pins a copy, requires its own loopback origin and exposes no 
   res.resume();
   assert.equal(res.statusCode, 403);
 });
+
+test("the packaged example runs through the snapshot parser and never accepts writes", async t => {
+  const { createExampleReviewServer } = await import("../src/console-foundation/console-hub-server.js");
+  const server = createExampleReviewServer();
+  server.listen(0, "127.0.0.1");
+  t.after(() => { server.close(); });
+  await once(server, "listening");
+  const address = server.address();
+  assert(address && typeof address !== "string");
+  const url = "http://127.0.0.1:" + address.port + "/review.json";
+  const response = await fetch(url);
+  assert.equal(response.headers.get("x-console-example"), "fictional");
+  const snapshot = await response.json();
+  assert.equal(snapshot.projects.length, 3);
+  assert.equal(snapshot.refreshBy - snapshot.observedAt, 900_000);
+  assert.equal((await fetch(url, { method: "POST" })).status, 405);
+});

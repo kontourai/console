@@ -992,13 +992,7 @@ function localDateTimeToIso(value: string): string {
 test("renders embedded surface-trust-panel in the gate drill-in for a trust.bundle expect with trustReport", async ({ page }) => {
   const consoleErrors = await loadOperate(page);
 
-  // The operate view shows the pipeline.
-  // The implement stage card is in the visual pipeline DAG (aria-hidden for screen readers,
-  // since the accessible <ol> list duplicates the info). Use CSS selectors to click it.
-  await expect(page.getByRole("main")).toContainText("implement");
-
-  // Click the implement stage card via its CSS class (the visual card is aria-hidden)
-  const implementCard = page.locator(".pipeline-stage--current").first();
+  const implementCard = page.getByRole("button", { name: "Stage implement, status: current" });
   await expect(implementCard).toBeVisible();
   await implementCard.click();
   await expect(page.locator(".node-detail-drawer")).toBeVisible();

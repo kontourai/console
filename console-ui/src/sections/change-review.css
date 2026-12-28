@@ -1,0 +1,57 @@
+/* Read-only, self-contained comparison. The kit supplies both themes. */
+body { margin: 0; }
+.change-review {
+  color: var(--k-text); background: var(--k-bg); max-width: 54rem; margin: auto;
+  padding: clamp(var(--k-space-4), 4vw, var(--k-space-6)); font: var(--k-text-md)/var(--k-leading-normal) var(--k-font-ui);
+  overflow-wrap: anywhere; border-radius: var(--k-radius-md);
+}
+.change-review header, .change-review .verdict, .change-review .changed div {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--k-space-3);
+}
+.change-review header { border-bottom: var(--k-border-thin) solid var(--k-line-strong); padding-bottom: var(--k-space-3); }
+.change-review header span, .change-review small, .change-review .hint { font-size: var(--k-text-sm); color: var(--k-text-muted); }
+.change-review h1 { font: 640 var(--k-text-2xl)/var(--k-leading-tight) var(--k-font-display); letter-spacing: -.03em; margin: var(--k-space-5) 0 var(--k-space-2); }
+.change-review .brief { color: var(--k-text-muted); margin: 0 0 var(--k-space-5); }
+.change-review .verdict {
+  padding: var(--k-space-5); border-radius: var(--k-radius-md); background: var(--k-caution-soft);
+  border-left: var(--k-space-1) solid var(--k-caution);
+}
+.change-review .verdict[data-recovered=true] { background: var(--k-positive-soft); border-color: var(--k-positive); }
+.change-review .verdict small { color: var(--k-caution); font-weight: 650; }
+.change-review [data-recovered=true] small { color: var(--k-positive); }
+.change-review h2 { font-size: var(--k-text-lg); letter-spacing: -.02em; margin: var(--k-space-5) 0 var(--k-space-3); }
+.change-review .verdict h2 { margin: var(--k-space-1) 0; font-size: var(--k-text-xl); }
+.change-review .verdict p { margin: 0; max-width: 52ch; }
+.change-review .tally { flex-shrink: 0; text-align: center; padding-inline: var(--k-space-3); }
+.change-review .tally strong { display: block; font-size: var(--k-text-2xl); letter-spacing: -.04em; }
+.change-review .tally span { font-size: var(--k-text-sm); }
+.change-review .comparison-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: var(--k-space-2); align-items: center; }
+.change-review .keys { color: var(--k-text-muted); font-size: var(--k-text-sm); padding-bottom: var(--k-space-2); }
+.change-review summary { cursor: pointer; font-weight: 550; padding-block: var(--k-space-2); }
+.change-review summary:hover, .change-review details[open] > summary { color: var(--k-action); }
+.change-review summary:focus-visible { outline: var(--k-border-thick) solid var(--k-focus); }
+.change-review summary.comparison-grid::-webkit-details-marker { display:none; }
+.change-review details { border-top: var(--k-border-thin) solid var(--k-line-strong); }
+.change-review summary span:first-child { display: flex; align-items: center; gap: var(--k-space-2); }
+.change-review summary i {
+  font: var(--k-text-xs) var(--k-font-mono); color: var(--k-text-muted); background: var(--k-panel-raised);
+  padding: var(--k-space-1) var(--k-space-2); border-radius: var(--k-radius-control);
+}
+.change-review [data-match] { background: var(--k-positive-soft); color: var(--k-positive); padding: var(--k-space-2); border-radius: var(--k-radius-control); }
+.change-review [data-match=false] { color: var(--k-caution); background: var(--k-caution-soft); }
+.change-review .trace { background: var(--k-panel); padding: var(--k-space-3); margin-bottom: var(--k-space-2); }
+.change-review .trace p, .change-review footer p { margin: var(--k-space-1) 0; }
+.change-review .changed { margin-block: var(--k-space-4); }
+.change-review .changed div { padding-block: var(--k-space-1); }
+.change-review .changed span { flex-shrink:0; }
+.change-review footer { border-top: var(--k-border-thin) solid var(--k-line-strong); padding-top: var(--k-space-4); }
+@media (max-width: 36rem) {
+  .change-review .verdict { flex-direction: column; align-items: start; padding: var(--k-space-4); }
+  .change-review .tally { padding: 0; }
+  .change-review .tally strong { display: inline; font-size: var(--k-text-lg); margin-right: var(--k-space-2); }
+  .change-review .comparison-grid { grid-template-columns: repeat(2,minmax(0,1fr)); font-size: var(--k-text-sm); }
+  .change-review .comparison-grid span:first-child { grid-column: 1/-1; }
+  .change-review .keys span:first-child { display: none; }
+  .change-review header span { text-align: right; }
+}
+.change-review [data-match] small { display: block; color: inherit; font-weight: 450; }

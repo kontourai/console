@@ -40,6 +40,8 @@ export function WorkGrid({ state, selectedNodeId, onNodeSelect, anchor, onAnchor
 
   // Build a safe Pipeline from state.pipeline if present
   const pipeline = statePipeline(state);
+  const current = pipeline?.stages.find(stage => stage.id === pipeline.currentStageId);
+  const requirements = current?.gates.flatMap(gate => gate.expects.filter(item => item.required)) ?? [];
 
   // Flow's already-derived run projection (read-only pass-through). When present
   // we mount <flow-run-panel> alongside the stepper; the panel itself nests
@@ -79,17 +81,17 @@ export function WorkGrid({ state, selectedNodeId, onNodeSelect, anchor, onAnchor
         <div className="section-head">
           <div>
             <p className="section-label">Pipeline</p>
-            <h2>{state.currentStage || "Awaiting stage"}</h2>
+            <h2>{pipeline?.runLabel || pipeline?.runId || "Awaiting pipeline"}</h2>
           </div>
           <p className="receipt">
             {pipeline
-              ? `${pipeline.stages.length} stages · ${pipeline.edges.length} edges`
+              ? `${pipeline.stages.filter(stage => stage.status === "passed").length} of ${pipeline.stages.length} passed`
               : `${flow.nodes.length} nodes · ${flow.edges.length} links`}
           </p>
         </div>
 
         {pipeline ? (
-          <PipelineStepper pipeline={pipeline} />
+          <PipelineStepper key={pipeline.runId} pipeline={pipeline} />
         ) : (
           <DesignedEmpty
             headline="No pipeline data yet"
@@ -107,7 +109,7 @@ export function WorkGrid({ state, selectedNodeId, onNodeSelect, anchor, onAnchor
         ) : null}
       </section>
 
-      <div className="bottom-grid">
+      <div className="bottom-grid" data-empty={!state.claims?.length && !state.actions?.length && !state.learnings?.length}>
         <Panel title="Claims" count={state.claims?.length || 0}>
           <div className="stack">
             {(state.claims || []).map((claim) => (
@@ -170,6 +172,13 @@ export function WorkGrid({ state, selectedNodeId, onNodeSelect, anchor, onAnchor
       </div>
 
       <div className="side-stack">
+        {current && requirements.length > 0 && (
+          <section className="stage-requirements" aria-label="Evidence requirements">
+            <p className="section-label">{current.label} · {current.status}</p>
+            <h2>Required evidence</h2>
+            <ul>{requirements.map((item, index) => <li key={index}>{item.label}</li>)}</ul>
+          </section>
+        )}
         <Panel title="Active process" count={flow.activeProcess ? 1 : 0}>
           {flow.activeProcess
             ? <ProcessView process={flow.activeProcess} advisoryLearnings={activeProcessLearnings} />
@@ -179,7 +188,7 @@ export function WorkGrid({ state, selectedNodeId, onNodeSelect, anchor, onAnchor
               />}
         </Panel>
 
-        <Panel title="Gates" count={state.gates?.length || 0}>
+        <Panel title={pipeline ? "Separate gate records" : "Gates"} count={state.gates?.length || 0}>
           <div className="stack">
             {(state.gates || []).map((gate) => {
               const isGateSelected = selectedNodeId === `gate:${gate.id}`;
@@ -204,7 +213,7 @@ export function WorkGrid({ state, selectedNodeId, onNodeSelect, anchor, onAnchor
             {!state.gates?.length
               ? <DesignedEmpty
                   headline="No gates replayed."
-                  body="Gate records posted to this hub will appear here."
+                  body={pipeline ? "Select a stage to inspect its checks." : "Gate records posted to this hub will appear here."}
                 />
               : null}
           </div>

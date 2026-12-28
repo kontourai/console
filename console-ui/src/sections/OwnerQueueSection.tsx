@@ -56,7 +56,14 @@ export function OwnerQueueSection({ state, telemetry, onOpen, now }: OwnerQueueS
 
   return (
     <section className="ov-section owner-queue" aria-label="Owner queue">
-      <PulseLine queue={queue} />
+      <div className="queue-brief">
+        <div>
+          <p className="console-kicker">Overview</p>
+          <h2>Decision queue</h2>
+          <PulseLine queue={queue} />
+        </div>
+        <FeedGauge feeds={queue.feeds} />
+      </div>
 
       {!queue.stateAbsent && <>
       <QueueBlock
@@ -303,6 +310,30 @@ function FeedStrip({ feeds }: { feeds: FeedChip[] }) {
           <span className="oq-feed-state">{feed.state}</span>
         </span>
       ))}
+    </div>
+  );
+}
+
+// Each arc is one feed, in the same order as the accessible detail list.
+// Quiet and missing feeds are distinct, and neither counts as connected.
+function FeedGauge({ feeds }: { feeds: FeedChip[] }) {
+  if (!feeds.length) return null;
+  const connected = feeds.filter(feed => feed.state === "wired").length;
+  const arc = 100 / feeds.length;
+  return (
+    <div className="feed-gauge" aria-hidden="true">
+      <svg viewBox="0 0 100 100" width="100" height="100">
+        {feeds.map((feed, i) => (
+          <circle key={feed.id} className={`feed-arc-${feed.state}`} cx="50" cy="50" r="43"
+            fill="none" stroke="currentColor" strokeWidth="8" pathLength="100"
+            strokeDasharray={`${arc * .9} ${100 - arc * .9}`}
+            transform={`rotate(${-90 + (i + .05) * arc * 3.6} 50 50)`}>
+            <title>{`${feed.label} · ${feed.state}`}</title>
+          </circle>
+        ))}
+        <text x="50" y="52" textAnchor="middle">{connected}/{feeds.length}</text>
+        <text className="gauge-label" x="50" y="67" textAnchor="middle">Feeds</text>
+      </svg>
     </div>
   );
 }
