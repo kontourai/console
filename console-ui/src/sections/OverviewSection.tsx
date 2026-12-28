@@ -12,6 +12,8 @@ import type { FleetBucket } from "./workers/derive";
 import { HappeningNowSection } from "./HappeningNowSection";
 import { FleetSection } from "./FleetSection";
 import { CostSection } from "./CostSection";
+import { deriveOwnerQueue } from "./queue/derive";
+import { reviewFocus, ReviewFocus } from "./ReviewFocus";
 import { OwnerQueueSection } from "./OwnerQueueSection";
 
 // The unified operator home ("Overview"). console#273 reorders it owner-verb-first: the
@@ -96,14 +98,27 @@ export function OverviewSection({
     [state, telemetry],
   );
 
+  const [expanded, setExpanded] = React.useState(false);
+  const focus = liveStatus === "live" && !fleetFilter && !fleetArchiveOpen && !attention.length &&
+    !health.gatesBlocked && !health.claimsAtRisk && !health.claimsStale && !health.openInquiries
+    ? reviewFocus(state) : null;
+  const queue = focus ? deriveOwnerQueue(state, telemetry, now) : null;
+  const compact = focus && queue && !queue.risks.length;
+
   return (
     <div className="overview">
-      <header className="console-brief">
-        <p className="console-kicker">Overview</p>
-        <h2>Decision queue</h2>
-      </header>
-      {/* ── ⓪ The owner-verb queue (console#273): pulse, DECIDE, ACCEPT, RISKS
-             STANDING, data feeds — the first screenful IS the 90 seconds. */}
+      {compact && <>
+        <ReviewFocus key={JSON.stringify([focus.pipeline.runId, focus.stage.id])}
+          {...focus} onOpen={() => onOpen("operate")} />
+        <div className="review-more">
+          <button type="button" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
+            {expanded ? "Hide dashboard" : "Show full dashboard"} {expanded ? "↑" : "↓"}
+          </button>
+          <span>{queue.feeds.filter(feed => feed.state === "wired").length} of {queue.feeds.length} feeds connected</span>
+          {!queue.risksFeedPresent && <span>Risk report unavailable</span>}
+        </div>
+      </>}
+      {(!compact || expanded) && <>
       <OwnerQueueSection state={state} telemetry={telemetry} now={now} onOpen={onOpen} />
 
       {/* Non-process issues come before routine worker status. */}
@@ -129,7 +144,7 @@ export function OverviewSection({
       <section className="ov-section">
         <header className="ov-head">
           <h2 className="ov-title">At a glance</h2>
-          <span className="ov-sub">operating state</span>
+          <span className="ov-sub">Run status and reported checks</span>
           <span className="ov-grow" />
           <button type="button" className="ov-link" onClick={() => onOpen("board")}>open the board →</button>
         </header>
@@ -166,6 +181,7 @@ export function OverviewSection({
 
       {/* ── ⑤ What it's costing — usage & economics ──────────────────────────────── */}
       <CostSection telemetry={telemetry} onOpen={() => onOpen("telemetry")} />
+      </>}
     </div>
   );
 }

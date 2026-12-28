@@ -149,7 +149,7 @@ function isValidPipelineStage(value: unknown): value is PipelineStage {
  * exactly (module docstring). Anything else falls back to the board-stage
  * vocabulary rather than attributing foreign or malformed topology.
  */
-function matchingPipeline(state: OperatingState, processId: string): Pipeline | null {
+export function matchingPipeline(state: OperatingState, processId: string): Pipeline | null {
   const raw = state.pipeline;
   if (!raw || typeof raw !== "object") return null;
   const candidate = raw as Pipeline;

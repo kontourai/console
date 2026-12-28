@@ -38,11 +38,11 @@
   text-transform: uppercase; letter-spacing: .09em; color: var(--k-text-muted);
 }
 .console-kicker { color: var(--k-brand); margin: 0; }
-.console-brief h2, .review-brief h1 {
+.review-brief h1 {
   font: 550 clamp(1.6em,3.3vw,2.8em)/1.15 var(--k-font-display);
   letter-spacing: -.025em; margin: var(--k-space-2) 0;
 }
-.console-brief { margin-bottom: calc(-1 * var(--k-space-5)); }
+
 .overview .owner-queue {
   display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: var(--k-space-4);
@@ -140,3 +140,256 @@
 .overview .glance-value { font: 550 var(--k-text-xl) var(--k-font-ui); font-variant-numeric: tabular-nums; }
 .overview .glance-label { color: var(--k-text-muted); }
 .overview-offline { color: var(--k-caution); margin: 0; }
+
+/* The queue is the primary action. Keep missing reports explicit and give
+   feed health a separate row so zero records never look like a successful check. */
+.console-workspace .queue-brief h2, .console-workspace .stage-band h2 {
+  font: 550 var(--k-text-2xl)/var(--k-leading-tight) var(--k-font-display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.console-workspace .stage-band {
+  padding: var(--k-space-4) 0 var(--k-space-5);
+  border: 0;
+  border-bottom: var(--k-border-thin) solid var(--k-line-strong);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.console-workspace .stage-metrics { align-self: center; }
+.console-workspace .panel { border-radius: var(--k-radius-md); box-shadow: none; }
+.console-workspace .panel-head h2, .overview .ov-head .ov-title, .overview .oq-title {
+  font: 600 var(--k-text-lg) var(--k-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.overview .owner-queue .oq-pulse {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--k-space-2);
+  font: 500 var(--k-text-md) var(--k-font-ui);
+  color: var(--k-text-muted);
+}
+.oq-pulse .oq-absent, .overview .oq-count-absent {
+  font-style: normal;
+  color: var(--k-caution);
+}
+.overview .oq-block:first-of-type:has(.oq-row) {
+  border-left: var(--k-space-1) solid var(--k-brand);
+  padding: var(--k-space-5);
+  border-radius: var(--k-radius-md);
+}
+.overview .oq-row .oq-row-label { font-size: var(--k-text-lg); }
+.overview .oq-row .oq-question { font-size: var(--k-text-md); }
+.overview .oq-row .oq-btn { padding: var(--k-space-2) var(--k-space-3); border-radius: var(--k-radius-sm); }
+.overview .glance {
+  border: var(--k-border-thin) solid var(--k-line);
+  padding-block: var(--k-space-3);
+  border-radius: var(--k-radius-md);
+  background: var(--k-panel);
+}
+.overview .glance-stat { border: 0; }
+.overview .glance-value { font-size: var(--k-text-xl); }
+.console-workspace .pipeline-stage {
+  border-radius: var(--k-radius-sm);
+  padding: var(--k-space-4);
+}
+@media (min-width: 1100px) {
+  .console-workspace .console-content { max-width: 78rem; width: 100%; margin-inline: auto; }
+  .console-workspace .console-content .overview { padding-left: 0; border-left: 0; }
+  .console-workspace .view-tabs { padding-right: var(--k-space-4); border-right: var(--k-border-thin) solid var(--k-line); }
+  .console-workspace .work-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+
+.overview .queue-brief {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--k-space-3);
+  padding-bottom: var(--k-space-3);
+}
+.queue-brief h2 { margin: var(--k-space-2) 0 var(--k-space-3); }
+.feed-gauge svg { display: block; }
+.feed-arc-wired { color: var(--k-brand); }
+.feed-arc-quiet { color: var(--k-neutral); }
+.feed-arc-missing { color: var(--k-caution); }
+.feed-gauge text { font: 600 var(--k-text-xl) var(--k-font-ui); fill: var(--k-text); }
+.feed-gauge .gauge-label { font: 500 var(--k-text-xs) var(--k-font-mono); fill: var(--k-text-muted); }
+.overview .oq-pulse .oq-pulse-seg {
+  display: inline-flex;
+  gap: var(--k-space-1);
+  background: var(--k-panel-raised);
+  padding: var(--k-space-1) var(--k-space-2);
+  border-radius: var(--k-radius-control);
+}
+.overview .oq-pulse .oq-absent { background: var(--k-caution-soft); }
+.overview .oq-pulse-dot { display: none; }
+.overview .owner-queue .oq-block:first-of-type:has(.oq-row) {
+  background: color-mix(in srgb, var(--k-brand) 7%, var(--k-panel));
+}
+.overview .oq-row-actions .oq-btn.primary { background: var(--k-action); color: var(--k-action-contrast); }
+.overview .oq-row-actions .oq-btn.primary:hover { text-decoration: underline; }
+.console-workspace .flow-panel, .console-workspace .pipeline-stepper-wrap { box-shadow: none; }
+.console-workspace .pipeline-stage--passed { background: var(--k-positive-soft); }
+.console-workspace .pipeline-stage--blocked { background: var(--k-caution-soft); }
+.console-workspace .pipeline-stage--failed { background: var(--k-negative-soft); }
+.console-workspace .pipeline-stage--pending { opacity: 1; color: var(--k-text-muted); }
+.console-workspace .pipeline-stage-label { font-size: var(--k-text-md); }
+.console-workspace .pipeline-connector { color: var(--k-text-muted); font-size: var(--k-text-xl); }
+.console-workspace .bottom-grid[data-empty="true"] {
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-block: var(--k-border-thin) solid var(--k-line-strong);
+}
+.bottom-grid[data-empty="true"] .panel {
+  padding: var(--k-space-3) 0;
+  border: 0;
+  background: none;
+}
+.bottom-grid[data-empty="true"] .panel-head { padding: 0; border: 0; margin: 0; }
+.bottom-grid[data-empty="true"] .panel-head h2 { font-size: var(--k-text-md); }
+@media (max-width: 38rem) {
+  .queue-brief { flex-wrap: wrap; }
+  .feed-gauge svg { width: 5rem; height: 5rem; }
+}
+
+/* Operate • make the next action the headline, and let the stage map carry
+   the status. Keep the route legible in either host theme. */
+.console-workspace :is(.topbar, .stage-band, .work-grid, .timeline-section) :is(h1,h2,.empty-state-headline) {
+  font-family: var(--k-font-ui);
+  letter-spacing: var(--k-tracking-tight);
+}
+.console-workspace .stage-band h2 { font-weight: 620; text-wrap: balance; line-height: var(--k-leading-tight); }
+.console-workspace .stage-band h2::first-letter { text-transform: uppercase; }
+.console-workspace .stage-metrics { background: transparent; border: 0; }
+.console-workspace .stage-metrics > * { background: transparent; border-left: var(--k-border-thin) solid var(--k-line-strong); }
+.console-workspace .pipeline-stepper-wrap:has(.stage-route) { background: none; border: 0; padding: 0; }
+.stage-route-scroll { overflow-x: auto; border-radius: var(--k-radius-sm); }
+.stage-route {
+  --height: clamp(9rem,15vw,13rem);
+  display: grid;
+  grid-template-columns: repeat(var(--steps),minmax(0,1fr));
+  position: relative;
+  min-width: calc(var(--steps) * 5.5rem);
+  background: url("./components/ridgeline.svg") center / 100% 100% no-repeat var(--k-bg);
+}
+.stage-route svg {
+  position: absolute; inset: 0;
+  width: 100%; height: var(--height);
+  fill: none; stroke: white; stroke-dasharray: 2 4; stroke-width: 2;
+  pointer-events: none;
+}
+.stage-route path[data-complete="true"] { stroke-dasharray: none; stroke-width: 3; }
+@media (prefers-reduced-motion:no-preference) {
+  .stage-route path[data-complete="true"] { animation: draw-route .65s var(--k-ease); }
+  @keyframes draw-route { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 100 100; } }
+}
+.stage-route button {
+  background: transparent;
+  border: 0;
+  padding: 0 0 var(--k-space-4);
+  display: flex; flex-direction: column;
+  align-items: center;
+  color: white;
+  font: 550 var(--k-text-md) var(--k-font-ui);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.stage-route button:is(:hover, [aria-pressed=true]) {
+  background: linear-gradient(transparent 42%, color-mix(in srgb, white 13%, transparent));
+}
+.stage-route button[aria-pressed=true] strong { text-decoration: underline; text-underline-offset: .2em; }
+.stage-route button:focus-visible {
+  background: color-mix(in srgb,white 8%,transparent);
+  outline: var(--k-border-thick) solid white; outline-offset: calc(-1 * var(--k-space-1));
+}
+.route-position { height: var(--height); position: relative; width: 100%; }
+.route-mark {
+  position: absolute; left: 50%; transform: translate(-50%,-50%);
+  display: grid; place-items: center;
+  height: 2.45rem; width: 2.45rem; border-radius: 50%;
+  border: var(--k-border-thick) solid white;
+  background: var(--k-bg); color: var(--k-text);
+  font: 720 var(--k-text-lg) var(--k-font-ui);
+}
+.stage-route [aria-current] .route-mark { outline: var(--k-border-thick) solid white; outline-offset: var(--k-space-1); }
+.stage-route [data-status=passed] .route-mark { background: var(--k-positive); color: var(--k-status-contrast); }
+.stage-route [data-status=blocked] .route-mark { background: var(--k-caution); color: var(--k-status-contrast); }
+.stage-route [data-status=failed] .route-mark { background: var(--k-negative); color: var(--k-status-contrast); }
+.stage-route [data-status=current] .route-mark { background: var(--k-active); color: var(--k-status-contrast); }
+.stage-route strong { font-size: var(--k-text-lg); letter-spacing: -.02em; text-transform: capitalize; max-width: 100%; }
+.route-status { font: 450 var(--k-text-sm) var(--k-font-ui); }
+.stage-requirements {
+  padding: var(--k-space-5);
+  border-radius: var(--k-radius-md);
+  background: color-mix(in oklab, var(--k-active) 14%, var(--k-panel));
+  overflow-wrap: anywhere;
+}
+.stage-requirements h2 { font-size: var(--k-text-xl); margin: var(--k-space-2) 0; }
+.stage-requirements ul { list-style: none; padding: 0; margin: 0; font-size: var(--k-text-lg); line-height: var(--k-leading-normal); }
+.stage-requirements li + li { margin-top: var(--k-space-3); }
+.console-workspace .bottom-grid[data-empty=true] .empty-state { display: none; }
+
+@media (max-width: 42rem) {
+  .console-workspace .stage-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .console-workspace .stage-metrics > * { padding: var(--k-space-1); overflow-wrap: anywhere; }
+  .console-workspace .stage-metrics > * > * { font-size: var(--k-text-xs); }
+  .console-workspace .stage-band { gap: var(--k-space-3); padding-block: var(--k-space-3); }
+  .console-workspace .work-grid:has(.stage-route) .wg-main { display: contents; }
+  .console-workspace .work-grid:has(.stage-route) .bottom-grid { order: 2; }
+  .stage-route { min-width: calc(var(--steps) * 4.4rem); }
+  .stage-route strong { font-size: var(--k-text-sm); }
+  .route-status { font-size: var(--k-text-xs); }
+}
+
+/* A single blocked run gives the reviewer a concrete question. */
+.review-focus { padding-block: var(--k-space-5); overflow-wrap: anywhere; }
+.focus-label { display: flex; align-items: center; gap: var(--k-space-3); color: var(--k-text-muted); margin: 0; }
+.focus-label span {
+  font-weight: 650; color: var(--k-caution); background: var(--k-caution-soft);
+  padding: var(--k-space-1) var(--k-space-3); border-radius: var(--k-radius-sm);
+}
+.review-focus h2 {
+  margin: var(--k-space-4) 0 var(--k-space-6);
+  font: 600 clamp(var(--k-text-2xl),4vw,3.25rem)/var(--k-leading-tight) var(--k-font-ui);
+  letter-spacing: -.025em; text-wrap: balance;
+}
+.focus-layout { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); gap: var(--k-space-6); }
+.focus-evidence { min-width: 0; }
+.focus-check { padding: var(--k-space-5) 0; font-size: var(--k-text-lg); }
+.focus-check div p { margin: var(--k-space-2) 0 0; }
+.focus-request {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: var(--k-space-5); border-radius: var(--k-radius-md);
+  background: color-mix(in oklab, var(--k-active) 13%,var(--k-panel));
+}
+.focus-request h3 { font: 660 var(--k-text-xl) var(--k-font-ui); margin: 0; }
+.focus-request p { margin: var(--k-space-4) 0 var(--k-space-5); font-size: var(--k-text-lg); line-height: var(--k-leading-normal); white-space: pre-line; }
+.focus-request button {
+  background: var(--k-action); color: var(--k-action-contrast); font: 680 var(--k-text-md) var(--k-font-ui);
+  padding: var(--k-space-3) var(--k-space-5); border: 0; border-radius: var(--k-radius-sm); cursor: pointer;
+}
+.focus-request button:hover { text-decoration: underline; }
+.focus-request small { font-size: var(--k-text-sm); line-height: var(--k-leading-normal); margin: var(--k-space-3) 0 var(--k-space-5); color: var(--k-text-muted); }
+.focus-request .inspect-run { margin-top: auto; color: var(--k-text); padding: var(--k-space-2) 0; background: transparent; }
+.overview:has(.review-focus) .queue-brief h2 { font: 620 var(--k-text-xl) var(--k-font-ui); }
+@media(max-width: 54rem) {
+  .focus-layout { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .review-focus h2 { margin-block: var(--k-space-3) var(--k-space-5); }
+  .focus-request { padding: var(--k-space-4); }
+  .focus-request p { font-size: var(--k-text-md); }
+}
+
+.review-more {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--k-space-4);
+  padding-block: var(--k-space-4); border-block: var(--k-border-thin) solid var(--k-line-strong);
+  color: var(--k-text-muted); font-size: var(--k-text-sm);
+}
+.review-more button {
+  font: 600 var(--k-text-md) var(--k-font-ui); background: none;
+  border: 0; padding: var(--k-space-2) 0; margin-right: auto; cursor: pointer; color: var(--k-action);
+}
+.review-more button:hover { text-decoration: underline; }
+.focus-request .focus-limit { margin-bottom: 0; }

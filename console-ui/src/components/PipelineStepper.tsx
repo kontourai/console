@@ -4,6 +4,7 @@
 // When pipeline.isDag is true, renders a layered DAG with fan-in connectors.
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import type { Pipeline, PipelineStage, PipelineGate, PipelineGateExpect } from "@kontourai/console-core";
+import { StageRoute } from "./StageRoute";
 import { ensureSurfaceTrustPanel } from "../surface-trust-panel-loader";
 
 
@@ -580,6 +581,15 @@ export function PipelineStepper({ pipeline }: PipelineStepperProps) {
     setSelectedStageId(null);
   }, []);
 
+  useEffect(() => {
+    if (!selectedStageId) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") handleClose();
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [selectedStageId, handleClose]);
+
   const selectedStage = pipeline.stages.find((s) => s.id === selectedStageId) ?? null;
 
   const routeBackEdges = pipeline.edges.filter((e) => e.kind === "route-back");
@@ -598,7 +608,7 @@ export function PipelineStepper({ pipeline }: PipelineStepperProps) {
 
       {/* Visual: DAG or linear stepper */}
       {pipeline.isDag ? (
-        <div className="pipeline-dag-wrap" aria-hidden="true">
+        <div className="pipeline-dag-wrap">
           <PipelineDag
             pipeline={pipeline}
             selectedStageId={selectedStageId}
@@ -606,20 +616,7 @@ export function PipelineStepper({ pipeline }: PipelineStepperProps) {
           />
         </div>
       ) : (
-        <div className="pipeline-stepper" aria-hidden="true">
-          {pipeline.stages.map((stage, index) => (
-            <div key={stage.id} className="pipeline-stage-wrap">
-              <StageCard
-                stage={stage}
-                isSelected={selectedStageId === stage.id}
-                onSelect={handleSelect}
-              />
-              {index < pipeline.stages.length - 1 && (
-                <span className="pipeline-connector" aria-hidden="true">→</span>
-              )}
-            </div>
-          ))}
-        </div>
+        <StageRoute pipeline={pipeline} selected={selectedStageId} onSelect={handleSelect} />
       )}
 
       {/* Route-back arcs */}

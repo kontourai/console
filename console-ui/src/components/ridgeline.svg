@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".45">
+      <stop stop-color="#112861"/><stop offset=".5" stop-color="#345ac1"/>
+      <stop offset=".85" stop-color="#a084ea"/><stop offset="1" stop-color="#f6aaa1"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffefb6"/><stop offset="1" stop-color="#ff9e68"/>
+    </linearGradient>
+    <linearGradient id="fog" x2="0" y2="1">
+      <stop stop-color="#182f69"/><stop offset="1" stop-color="#0c1938"/>
+    </linearGradient>
+    <path id="line" d="M-10 159 Q110 85 228 161 T515 141 T770 136 T950 130"/>
+    <g id="lines"><use href="#line"/><use href="#line" y="6"/><use href="#line" y="12"/><use href="#line" y="18"/></g>
+  </defs>
+  <rect width="900" height="260" fill="url(#sky)"/>
+  <circle cx="714" cy="59" r="42" fill="url(#sun)"/>
+  <path fill="#8172c6" d="M230 154 427 55 462 73 517 50 552 67 632 41 654 52 688 40 741 78 825 28 900 56V260H0Z"/>
+  <path fill="#4857b2" d="M0 95 132 41 238 74 293 57 395 105 522 41 621 96 703 63 819 111 900 92V260H0Z"/>
+  <path fill="#293f92" d="M0 69 91 88 131 73 215 104 278 68 307 79 336 61 494 128 611 88 727 107 820 64 900 82V260H0Z"/>
+  <path fill="url(#fog)" d="M0 131 130 95 299 143 444 92 565 123 686 99 742 113 900 75V260H0Z"/>
+  <g fill="none" stroke="#6c8ee8" stroke-width=".85" opacity=".32">
+    <use href="#lines"/><use href="#lines" y="24"/><use href="#lines" y="48"/>
+    <use href="#lines" y="72"/><use href="#lines" y="96"/><use href="#lines" y="120"/>
+  </g>
+</svg>
