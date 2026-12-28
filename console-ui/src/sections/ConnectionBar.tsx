@@ -67,8 +67,8 @@ export function ConnectionBar({
 
   return (
     <Topbar
-      eyebrow="KONTOUR CONSOLE"
-      title="Operating plane"
+      eyebrow="Operating plane"
+      title="Kontour Console"
       ariaLabel="Hub connection"
       actions={
         <div className="topbar-actions">

@@ -100,6 +100,18 @@ npx --package @kontourai/console kontour-trust-bridge \
   --watch                                                      # follow live workflow-trust projections
 ```
 
+## Review a local project snapshot
+
+Use the read-only viewer when a producer can share check states and next steps without sharing its underlying records. Build the checkout once with `npm ci && npm run build`. Try the [synthetic snapshot](docs/examples/initiative-review.json).
+
+```sh
+node console-server/dist/bin/kontour.js review < docs/examples/initiative-review.json
+```
+
+Open the printed loopback URL. Expand any project to see each reported check. Rehearsals stay separate from monitored totals. A dated result remains historical after the refresh deadline. Stop with Ctrl+C and pipe a new snapshot to refresh.
+
+Use only reviewed input on a trusted machine. Other local users can read the snapshot while the viewer is running. The viewer accepts at most 256 KiB, uses an available port on 127.0.0.1 and serves the bundled UI with one in-memory snapshot. It ignores stored hub connections and hosted configuration. It has no record, telemetry, ingestion or mutation routes. See the [snapshot fields](docs/specs/projection-schema.md#local-initiative-review) and [single-project component](console-ui/README.md#show-one-project).
+
 ## See it locally
 
 Start the hub and the UI, then replay the bundled cross-product example streams into it.

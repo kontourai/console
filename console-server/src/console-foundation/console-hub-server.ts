@@ -1,3 +1,4 @@
+import { parseInitiativeReview } from "@kontourai/console-core";
 import http = require("node:http");
 import fs = require("node:fs");
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
@@ -121,6 +122,39 @@ const SESSION_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 export function resolveUiDistDir(env: NodeJS.ProcessEnv = process.env): string {
   if (env.CONSOLE_UI_DIST) return path.resolve(env.CONSOLE_UI_DIST);
   return path.resolve(__dirname, "../../../../console-ui/dist");
+}
+
+// Local review has no hub, tenant, telemetry store, record sink or write routes.
+// Reuse the packaged UI and static path checks. Never consult a configured UI override.
+export function createReviewServer(input: unknown): Server {
+  const review = parseInitiativeReview(structuredClone(input));
+  const dist = resolveUiDistDir({});
+  const server = http.createServer((req, res) => {
+    const address = server.address();
+    const host = address && typeof address !== "string" && address.address === DEFAULT_HOST
+      ? DEFAULT_HOST + ":" + address.port : null;
+    const navigation = req.headers["sec-fetch-mode"] === "navigate" && (req.url === "/" || req.url === "/review");
+    if (!host || req.headers.host !== host || (req.headers.origin && req.headers.origin !== "http://" + host) ||
+        (!navigation && req.headers["sec-fetch-site"] && !["same-origin", "none"].includes(String(req.headers["sec-fetch-site"])))) {
+      res.writeHead(403).end();
+      return;
+    }
+    if (req.method !== "GET") { res.writeHead(405).end(); return; }
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+    res.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+    if (req.url === "/review.json") { writeJson(res, 200, review); return; }
+    if (req.url === "/") { res.writeHead(302, { location: "/review" }).end(); return; }
+    if (req.url === "/review" || /^\/assets\/[a-z0-9_.-]+$/i.test(req.url || "")) {
+      void serveStaticAsset(dist, req.url!, res, { mode: "local" }).then(served => {
+        if (!served) res.writeHead(404).end();
+      }).catch(() => res.destroy());
+      return;
+    }
+    res.writeHead(404).end();
+  });
+  return server;
 }
 
 export function createConsoleHubServer(options: ConsoleHubServerOptions = {}): ConsoleHubServer {
@@ -1119,7 +1153,7 @@ function buildSessionCookieHeader(value: string, maxAge: number): string {
  * - Falls back to index.html for client-side routes (e.g. /telemetry, /environment).
  * - Returns false when the dist directory is absent (hub-only deploys unaffected).
  */
-async function serveStaticAsset(uiDistDir: string, pathname: string, response: ServerResponse, runtimeConfig: ConsoleRuntimeConfig): Promise<boolean> {
+async function serveStaticAsset(uiDistDir: string, pathname: string, response: ServerResponse, runtimeConfig: Pick<ConsoleRuntimeConfig, "mode">): Promise<boolean> {
   if (!fs.existsSync(uiDistDir)) return false;
 
   // Decode and sanitize the path component; strip query string (already stripped by URL parse).

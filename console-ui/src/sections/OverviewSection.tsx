@@ -98,49 +98,32 @@ export function OverviewSection({
 
   return (
     <div className="overview">
+      <header className="console-brief">
+        <p className="console-kicker">Overview</p>
+        <h2>Decision queue</h2>
+      </header>
       {/* ── ⓪ The owner-verb queue (console#273): pulse, DECIDE, ACCEPT, RISKS
              STANDING, data feeds — the first screenful IS the 90 seconds. */}
       <OwnerQueueSection state={state} telemetry={telemetry} now={now} onOpen={onOpen} />
 
-      {/* ── ① The fleet — every worker, at a glance (console#251) ─────────────────── */}
-      <WorkerFleetSection
-        state={state}
-        now={now}
-        filter={fleetFilter}
-        onFilterChange={onFleetFilterChange}
-        archiveOpen={fleetArchiveOpen}
-        onArchiveOpenChange={onFleetArchiveOpenChange}
-      />
-
-      {/* ── ② Needs you — non-process triage (blocked gates, stale claims, quiet sources) ─ */}
-      <section className="ov-section">
-        <header className="ov-head">
-          <h2 className="ov-title">Needs you</h2>
-          <span className="ov-sub">
-            {attention.length > 0
-              ? `${attention.length} item${attention.length === 1 ? "" : "s"} · triage first`
-              : "all clear"}
-          </span>
-          <span className="ov-grow" />
-          <span className="ov-live" aria-live="polite">{liveStatus}</span>
-        </header>
-
-        {attention.length > 0 ? (
+      {/* Non-process issues come before routine worker status. */}
+      {attention.length ? (
+        <section className="ov-section">
+          <header className="ov-head">
+            <h2 className="ov-title">Needs you</h2>
+            <span className="ov-sub">{attention.length} alert{attention.length === 1 ? "" : "s"}</span>
+            <span className="ov-grow" />
+            <span className="ov-live" aria-live="polite">{liveStatus}</span>
+          </header>
           <div className="triage">
             {attention.map((item) => (
-              <TriageCard key={`${item.kind}:${item.id}`} item={item} onOpen={onOpen} />
+              <TriageCard key={item.kind + ":" + item.id} item={item} onOpen={onOpen} />
             ))}
           </div>
-        ) : (
-          <div className="ov-allclear">
-            <span className="ov-allclear-mark" aria-hidden="true">✓</span>
-            <div>
-              <h3 className="ov-allclear-title">Nothing needs your attention</h3>
-              <p className="ov-allclear-body">No blocked gates, stale claims, or quiet sources right now. New issues surface here the moment they appear.</p>
-            </div>
-          </div>
-        )}
-      </section>
+        </section>
+      ) : liveStatus !== "live" ? (
+        <p role="status" className="overview-offline">Reconnect to check gates, claims and source activity.</p>
+      ) : null}
 
       {/* ── At a glance — the health strip that used to head the Environment tab ──── */}
       <section className="ov-section">
@@ -159,6 +142,16 @@ export function OverviewSection({
           <GlanceStat label="Open inquiries" value={health.openInquiries} onClick={() => onOpen("operate")} />
         </div>
       </section>
+
+      {/* Keep the fleet and activity in the work section. */}
+      <WorkerFleetSection
+        state={state}
+        now={now}
+        filter={fleetFilter}
+        onFilterChange={onFleetFilterChange}
+        archiveOpen={fleetArchiveOpen}
+        onArchiveOpenChange={onFleetArchiveOpenChange}
+      />
 
       {/* ── ③ Happening now — the live flow + activity ───────────────────────────── */}
       <HappeningNowSection state={state} onOpen={() => onOpen("board")} />

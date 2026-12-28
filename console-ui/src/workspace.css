@@ -1,0 +1,141 @@
+/* The app owns navigation and layout. Embeddable project views carry their own sheet. */
+.console-workspace, .local-review {
+  --desk-gap: clamp(var(--k-space-4), 2.6vw, var(--k-space-6));
+  padding-block: 0 var(--k-space-6);
+}
+.console-workspace > .topbar, .review-mast {
+  background: transparent; box-shadow: none; border: 0; border-bottom: 1px solid var(--k-line-strong);
+  border-radius: 0; padding: var(--k-space-4) 0;
+}
+.console-workspace .topbar h1 { font-size: var(--k-text-lg); }
+.console-workspace > .topbar { grid-column: 1 / -1; }
+.console-content { min-width: 0; }
+.console-workspace .view-tabs a { gap: var(--k-space-2); }
+.console-workspace .view-tabs svg { flex-shrink: 0; }
+@media (min-width: 1100px) {
+  .console-workspace {
+    display: grid;
+    grid-template-columns: 11rem minmax(0,1fr);
+    column-gap: var(--desk-gap);
+    align-items: start;
+  }
+  .console-workspace .view-tabs {
+    display: grid; gap: var(--k-space-1);
+    border: 0; position: sticky; top: var(--k-space-4); padding: var(--k-space-1);
+  }
+  .console-workspace .view-tabs a {
+    border: 0; border-radius: var(--k-radius-sm); padding: var(--k-space-3);
+    gap: var(--k-space-3); margin: 0;
+  }
+  .console-workspace .view-tabs a:hover { background: var(--k-panel-raised); }
+  .console-workspace .view-tabs .active {
+    color: var(--k-brand); background: color-mix(in srgb, var(--k-brand) 10%, transparent);
+  }
+  .console-content .overview { padding-left: var(--desk-gap); border-left: 1px solid var(--k-line); }
+}
+.console-kicker, .review-mast span, .review-index span {
+  font: 500 var(--k-text-xs) var(--k-font-mono);
+  text-transform: uppercase; letter-spacing: .09em; color: var(--k-text-muted);
+}
+.console-kicker { color: var(--k-brand); margin: 0; }
+.console-brief h2, .review-brief h1 {
+  font: 550 clamp(1.6em,3.3vw,2.8em)/1.15 var(--k-font-display);
+  letter-spacing: -.025em; margin: var(--k-space-2) 0;
+}
+.console-brief { margin-bottom: calc(-1 * var(--k-space-5)); }
+.overview .owner-queue {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--k-space-4);
+}
+.oq-pulse, .oq-feeds { grid-column: 1 / -1; margin: 0; }
+.oq-block {
+  border-top: 1px solid var(--k-line-strong); padding-block: var(--k-space-3);
+  min-width: 0; overflow-wrap: anywhere;
+}
+.oq-block:first-of-type {
+  grid-row: 2 / span 2; background: var(--k-panel);
+  border: 1px solid var(--k-line-strong); border-radius: var(--k-radius-md);
+  padding: var(--k-space-4);
+}
+.oq-block .oq-title { font: 550 var(--k-text-lg) var(--k-font-display); letter-spacing: 0; color: var(--k-text); text-transform: none; }
+.oq-block .oq-empty { color: var(--k-text-muted); }
+.oq-block .oq-row { align-items: flex-start; flex-wrap: wrap; padding-block: var(--k-space-3); }
+.oq-row:last-child { border: 0; }
+.oq-row .oq-row-label { font-size: var(--k-text-md); font-weight: 600; color: var(--k-text); }
+.oq-row .oq-question { margin-top: var(--k-space-1); font-size: var(--k-text-sm); color: var(--k-text-muted); }
+.oq-row .oq-row-main { flex: 1 1 12rem; }
+.oq-row-actions:has(details[open]) { flex-basis: 100%; align-items: baseline; }
+.oq-row-actions .primary, .review-index button[aria-current] {
+  background: color-mix(in srgb, var(--k-brand) 9%, transparent); color: var(--k-brand);
+}
+.overview > .ov-section:not(.owner-queue) { padding-top: var(--k-space-5); border-top: 1px solid var(--k-line-strong); }
+.overview .triage { grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+.overview .glance { background: transparent; }
+.overview .ov-head { flex-wrap: wrap; }
+.local-review { max-width: 72rem; }
+.review-mast, .review-brief, .review-index button {
+  display: flex; align-items: center; gap: var(--k-space-3);
+}
+.review-mast svg { color: var(--k-brand); }
+.review-mast .ov-link { margin-left: auto; }
+.review-brief { justify-content: space-between; padding-block: calc(1.45 * var(--desk-gap)); flex-wrap: wrap; }
+.review-brief p:not(.console-kicker) { margin: 0; color: var(--k-text-muted); font-size: var(--k-text-sm); }
+.review-tally { width: min(100%, 24rem); display: grid; gap: var(--k-space-2); font-size: var(--k-text-md); }
+.review-bars { display: flex; gap: var(--k-space-1); }
+.review-bars i { height: var(--k-space-4); flex: 1; background: var(--k-brand); border-radius: var(--k-radius-control); }
+.review-bars i[data-open="true"] { background: var(--k-caution); }
+.review-bars progress { width: 100%; accent-color: var(--k-brand); }
+.review-browser { display: grid; grid-template-columns: minmax(19rem, 1fr) minmax(0, 1.75fr); gap: var(--desk-gap); }
+.review-browser section { min-width: 0; }
+.review-browser button { cursor: pointer; background: none; border: 0; text-align: left; color: var(--k-text-muted); }
+.review-browser [role="group"] { display: flex; flex-wrap: wrap; gap: var(--k-space-4); border-bottom: 1px solid var(--k-line-strong); }
+.review-browser [aria-pressed] { padding: var(--k-space-3) 0; font-size: var(--k-text-md); border-bottom: 2px solid transparent; }
+.review-browser [aria-pressed="true"] { border-color: var(--k-brand); color: var(--k-text); }
+.review-index { display: grid; gap: var(--k-space-1); margin-top: var(--k-space-3); }
+.review-index button {
+  justify-content: space-between; padding: var(--k-space-4) var(--k-space-3);
+  border-radius: var(--k-radius-sm); color: var(--k-text); font-size: var(--k-text-md); overflow-wrap: anywhere;
+}
+.review-index button[aria-current] { box-shadow: inset 3px 0 var(--k-brand); }
+.review-browser button:hover { color: var(--k-brand); }
+.review-index span { flex-shrink: 0; }
+.review-index [data-priority="0"] { color: var(--k-negative); }
+.review-index [data-priority="1"] { color: var(--k-caution); }
+#project-focus a {
+  display: inline-block; background: var(--k-action); color: var(--k-action-contrast);
+  padding: var(--k-space-2) var(--k-space-4); border-radius: var(--k-radius-sm); font-weight: 600; text-decoration: none;
+}
+#project-focus a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .overview .owner-queue, .review-browser { grid-template-columns: minmax(0,1fr); }
+  .oq-block:first-of-type { grid-row: auto; }
+  .review-mast span, .console-workspace .view-tabs svg { display: none; }
+  .console-workspace .view-tabs a { padding-inline: var(--k-space-1); font-size: var(--k-text-sm); }
+  .console-workspace .view-tabs { justify-content: space-between; }
+  .review-index { max-height: 16rem; overflow-y: auto; margin-top: var(--k-space-2); }
+  .review-index button { padding-block: var(--k-space-3); }
+  .review-tally { width: 100%; }
+}
+
+.console-workspace .topbar-status-row .status {
+  padding: 0; border: none; background: none; width: auto; min-width: 0; min-height: 0;
+  color: var(--k-text-muted); font-weight: 500; font-size: var(--k-text-xs);
+}
+.console-workspace .topbar-brand-mark { position: absolute; left: 0; top: var(--k-space-5); }
+.console-workspace > .topbar { position: relative; z-index: 2; }
+.console-workspace .topbar-copy { padding-left: calc(var(--k-space-5) + var(--k-space-3)); }
+.overview .queue-sources { grid-column: 1 / -1; color: var(--k-text-muted); font-size: var(--k-text-sm); }
+.queue-sources summary { cursor: pointer; }
+.queue-sources .oq-feeds { margin-top: var(--k-space-3); }
+.overview .oq-block:has(.oq-empty) {
+  padding: var(--k-space-3) 0; border: 0; border-top: 1px solid var(--k-line-strong);
+  background: transparent; border-radius: 0; grid-row: auto;
+}
+.overview .owner-queue:not(:has(.oq-row)) .oq-block:has(.oq-count-absent) { grid-column: 1 / -1; padding-bottom: 0; }
+.overview .oq-block:has(.oq-count-absent) .oq-head { flex-wrap: wrap; }
+.overview .oq-count-absent { padding: 0; font-style: normal; border: 0; background: none; }
+.overview .oq-block:has(.oq-empty) .oq-empty { color: var(--k-text-muted); }
+.overview .glance-stat { background: transparent; border-radius: 0; border: 0; border-left: 1px solid var(--k-line-strong); }
+.overview .glance-value { font: 550 var(--k-text-xl) var(--k-font-ui); font-variant-numeric: tabular-nums; }
+.overview .glance-label { color: var(--k-text-muted); }
+.overview-offline { color: var(--k-caution); margin: 0; }

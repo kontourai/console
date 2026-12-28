@@ -86,11 +86,11 @@
   "devDependencies": {
     "@kontourai/flow-agents": "5.6.0",
     "@kontourai/surface": "4.4.1",
-    "@kontourai/survey": "8.2.0",
-    "@kontourai/veritas": "1.11.2",
-    "@playwright/test": "^1.60.0",
+    "@kontourai/survey": "9.2.1",
+    "@kontourai/veritas": "1.13.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^25.9.1",
-    "release-please": "17.10.3",
+    "release-please": "17.13.1",
     "tsx": "^4.22.4",
     "typescript": "^6.0.3"
   }

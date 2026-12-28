@@ -16,12 +16,14 @@
       "types": "./dist-lib/index.d.ts",
       "import": "./dist-lib/index.js"
     },
+    "./project-review.css": "./lib/src/project-review.css",
     "./board.css": "./lib/src/board-view.css",
     "./package.json": "./package.json"
   },
   "files": [
     "dist-lib",
     "lib/src/board-view.css",
+    "lib/src/project-review.css",
     "README.md"
   ],
   "publishConfig": {

@@ -58,6 +58,7 @@ export function OwnerQueueSection({ state, telemetry, onOpen, now }: OwnerQueueS
     <section className="ov-section owner-queue" aria-label="Owner queue">
       <PulseLine queue={queue} />
 
+      {!queue.stateAbsent && <>
       <QueueBlock
         title={QUEUE_SECTION_TITLES.decide}
         count={queue.decide.length}
@@ -80,6 +81,7 @@ export function OwnerQueueSection({ state, telemetry, onOpen, now }: OwnerQueueS
         ))}
       </QueueBlock>
 
+      </>}
       {queue.risksFeedPresent ? (
         <QueueBlock
           title={QUEUE_SECTION_TITLES.risks}
@@ -103,11 +105,14 @@ export function OwnerQueueSection({ state, telemetry, onOpen, now }: OwnerQueueS
               {QUEUE_ABSENCE_STRINGS.noReportsFeed}
             </span>
           </header>
-          <p className="oq-empty oq-absent">{QUEUE_ABSENCE_STRINGS.noReportsFeed}</p>
+
         </section>
       )}
 
-      <FeedStrip feeds={queue.feeds} />
+      <details className="queue-sources">
+        <summary title="Reported operating state, trust and telemetry feeds">{FEED_STRIP_TITLE} · {queue.feeds.filter(feed => feed.state === "wired").length} of {queue.feeds.length} connected</summary>
+        <FeedStrip feeds={queue.feeds} />
+      </details>
     </section>
   );
 }
@@ -189,8 +194,8 @@ function DecideRow({
   return (
     <article className="oq-row oq-row-decide">
       <div className="oq-row-main">
-        <p className="oq-question">{item.question}</p>
         <p className="oq-row-label">{item.label}</p>
+        <p className="oq-question">{item.question}</p>
       </div>
       {waitingAge ? (
         <span className="oq-age" title={`Computed from this process's own updatedAt (${item.updatedAt})`}>

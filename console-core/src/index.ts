@@ -58,3 +58,4 @@ export type {
   IntentBindingUnboundReason
 } from "./intent-binding";
 export { resolveIntentBinding, intentBindingFromCommand } from "./intent-binding";
+export { parseInitiativeReview, type InitiativeReview } from "./initiative-review";

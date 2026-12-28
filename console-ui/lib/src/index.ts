@@ -23,3 +23,4 @@ export {
 } from "./board.js";
 export type { ConsoleIntent, IntentHandler, BindIntentHandlerOptions } from "./intent.js";
 export { bindIntentHandler } from "./intent.js";
+export { ProjectReviewView, type ProjectReviewViewProps } from "./ProjectReviewView.js";
