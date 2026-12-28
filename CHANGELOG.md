@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.10.0](https://github.com/kontourai/console/compare/v2.9.0...v2.10.0) (2026-12-28)
+
+
+### Features
+
+* prioritize decisions in Console and add a local project review ([#313](https://github.com/kontourai/console/issues/313)) ([ef6f165](https://github.com/kontourai/console/commit/ef6f165fef52c0e1222543574e7c412b6d094fc7))
+
+
+### Bug Fixes
+
+* preserve release component selection and bounded recovery ([#309](https://github.com/kontourai/console/issues/309)) ([f585844](https://github.com/kontourai/console/commit/f58584498d044e7b58a5e77da34efb1bc2e3ef7a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @kontourai/console-core bumped from 0.4.0 to 0.5.0
+
 ## [2.9.0](https://github.com/kontourai/console/compare/v2.8.0...v2.9.0) (2026-10-17)
 
 

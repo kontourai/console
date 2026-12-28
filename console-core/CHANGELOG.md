@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/kontourai/console/compare/console-core-v0.4.0...console-core-v0.5.0) (2026-12-28)
+
+
+### Features
+
+* prioritize decisions in Console and add a local project review ([#313](https://github.com/kontourai/console/issues/313)) ([ef6f165](https://github.com/kontourai/console/commit/ef6f165fef52c0e1222543574e7c412b6d094fc7))
+
 ## [0.4.0](https://github.com/kontourai/console/compare/console-core-v0.3.0...console-core-v0.4.0) (2026-10-17)
 
 
