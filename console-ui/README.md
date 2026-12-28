@@ -69,3 +69,18 @@ npm) — no fork, and no relative reach into this package's internals.
 
 Binding `onIntent` to real authority (claim/gate/consent semantics) is
 console#231's job; this package only defines and emits the intent shape.
+
+## Show one project
+
+A project page can render one authorized summary without running the portfolio viewer. Install the shared UI tokens and React styles as for the board. Pass the producer's timestamps and update the host clock at the refresh deadline.
+
+```tsx
+import { ProjectReviewView } from "@kontourai/console-ui";
+import "@kontourai/console-ui/project-review.css";
+
+<ProjectReviewView project={approvedProject} observedAt={observedAt}
+  refreshBy={refreshBy} now={now}
+  handoff={<a href="/reviews">Open project review</a>} />
+```
+
+Use a prevalidated project from the [local review contract](../docs/specs/projection-schema.md#local-initiative-review). The component accepts the project without a destination. The host owns the optional handoff and the audience. Derive a separately authorized public summary before rendering a public page. Hiding fields in CSS cannot protect them.

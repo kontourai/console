@@ -1,0 +1,17 @@
+{
+  "schema": "kontour.initiatives/1",
+  "observedAt": 1767225600000,
+  "refreshBy": 1767226500000,
+  "projects": [
+    {
+      "name": "Example project",
+      "next": "Confirm the release date with the owner.",
+      "href": "https://example.org/review",
+      "phase": "monitored",
+      "checks": [
+        { "label": "Release date", "state": "missing" },
+        { "label": "Build", "state": "pass" }
+      ]
+    }
+  ]
+}

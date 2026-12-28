@@ -1,0 +1,28 @@
+.k-project-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: var(--k-space-4);
+  background: var(--k-panel);
+  color: var(--k-text);
+  border: 1px solid var(--k-line-strong);
+  border-radius: var(--k-radius-sm);
+  font: var(--k-text-md)/1.55 var(--k-font-ui);
+}
+.k-project-review header, .k-project-review li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--k-space-2);
+}
+.k-project-review h2 { margin: 0; font: 600 var(--k-text-xl)/1.25 var(--k-font-display); }
+.k-project-review p { margin: 0; }
+.k-project-review small { color: var(--k-text-muted); font-size: var(--k-text-sm); }
+.k-project-review summary { cursor: pointer; color: var(--k-brand); }
+.k-project-review ul { padding: 0; margin: var(--k-space-2) 0 0; }
+.k-project-review li { border-top: 1px solid var(--k-line); padding: var(--k-space-1) 0; }
+.k-project-review [data-state] { color: var(--k-caution); font: var(--k-text-sm) var(--k-font-mono); }
+.k-project-review [data-state="pass"] { color: var(--k-text-muted); }

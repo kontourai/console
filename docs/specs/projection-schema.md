@@ -1005,3 +1005,12 @@ Surface says: the same question resolves as matched on the next inquiry — inqu
 | Subsequent inquiry resolves matched | `inquiry.resolved` | Surface inquiry | `outcome: "matched"`; refs the matched claim; `statusFunctionVersion`. | `inquiries[]` adds the matched record; `claimRefs` links to the Surface claim for cross-product navigation; Console does not recompute the match — Surface is the authority. |
 
 This lifecycle requires no changes to Survey review machinery. The `inquiry_unsupported_gap` and `mapping_proposal` kinds are new values in the `ReviewItemProjection.kind` vocabulary; Survey's candidate-to-review path handles them as additional item types through the existing workbench.
+
+## Local initiative review
+
+A producer can present a [bounded JSON snapshot](../examples/initiative-review.json) to a local operator. This is a standalone read model. It never enters the event stream. Use `parseInitiativeReview` from Console Core to check it before display.
+
+- Set `schema` to `kontour.initiatives/1`. Supply `observedAt` and a later `refreshBy` in epoch milliseconds. Report the earliest expiry across the observations. Expired snapshots remain readable with a refresh notice.
+- Pass 1–100 uniquely named projects. Each has a short `name`, a plain-language `next` step, a canonical HTTPS `href` without credentials or query parameters and an explicit `phase`. Provide a read-only landing page. A human chooses whether to follow the link.
+- Use `monitored` with 1–100 checks, each with a unique `label` and a producer-supplied `state` of `pass`, `missing`, `stale`, `invalid` or `fail`. Use `rehearsal` with an empty array. An unmeasured project contributes no passes.
+- The parser rejects extra fields. Producers must independently allowlist labels and destinations. Never include secrets, customer records, free-form case notes or private identifiers. The viewer cannot authenticate the producer or grant permission.
