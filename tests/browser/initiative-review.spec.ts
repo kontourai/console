@@ -53,3 +53,26 @@ test("expired results stay historical and a failed refresh cannot reuse a passin
   await expect(page.getByRole("status")).toContainText("Review unavailable");
   await expect(page.getByRole("link")).toHaveCount(0);
 });
+
+test("operator can distinguish failures from absent evidence on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const item = { phase: "monitored", next: "Inspect the check.", href: "https://example.org/tasks" };
+  await page.route("**/review.json", route => route.fulfill({ json: {
+    schema: "kontour.initiatives/1", observedAt: 100, refreshBy: 101,
+    projects: [
+      { ...item, name: "Archive", checks: [{ label: "Date", state: "stale" }] },
+      { ...item, name: "Orchard", checks: [{ label: "Run", state: "fail" }, { label: "Scope", state: "missing" }] },
+    ],
+  }}));
+  await page.goto("/review");
+  await expect(page.getByText("1 failed or invalid · 2 missing or stale")).toBeVisible();
+  await expect(page.getByRole("article", { name: "Orchard" })).toBeVisible();
+  await page.getByRole("button", { name: "Failed or invalid" }).click();
+  await expect(page.getByRole("button", { name: /Archive/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Missing or stale" }).click();
+  await page.getByRole("button", { name: /Archive/ }).click();
+  await expect(page.getByRole("article", { name: "Archive" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Orchard/ })).toBeVisible();
+  await expect(page.getByText("0 of 3 checks passed at review")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

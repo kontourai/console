@@ -83,7 +83,8 @@
 .review-tally { width: min(100%, 24rem); display: grid; gap: var(--k-space-2); font-size: var(--k-text-md); }
 .review-bars { display: flex; gap: var(--k-space-1); }
 .review-bars i { height: var(--k-space-4); flex: 1; background: var(--k-brand); border-radius: var(--k-radius-control); }
-.review-bars i[data-open="true"] { background: var(--k-caution); }
+.review-bars i[data-state="failure"] { background: var(--k-negative); }
+.review-bars i[data-state="evidence"] { background: var(--k-caution); }
 .review-bars progress { width: 100%; accent-color: var(--k-brand); }
 .review-browser { display: grid; grid-template-columns: minmax(19rem, 1fr) minmax(0, 1.75fr); gap: var(--desk-gap); }
 .review-browser section { min-width: 0; }
