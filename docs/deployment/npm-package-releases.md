@@ -27,6 +27,33 @@ gh workflow run release-please.yml --repo kontourai/console --ref main -f target
 
 Replace the tag with the exact existing Release Please tag, such as `v2.7.0` or `console-core-v0.2.0`. The reusable publisher resolves the exact tag, proves it is an ancestor of current `main`, repeats the Node 22/24 verification matrix, skips an already-published package, publishes an absent version once with provenance, and confirms the exact registry version before succeeding. Never retag a failed release or retry it from a branch workflow definition.
 
+## Confirm a release after npm accepts an upload
+
+The publisher checks the exact public version and downloads its archive, including
+when the version already exists. The manifest must identify the tagged commit and
+the expected npm archive. The download must match its SHA-512 integrity. An HTTP
+404 can occur while either resource becomes available, so the job retries reads
+every 30 seconds for up to 25 attempts within a 15-minute limit. It never repeats
+an upload while waiting. Other HTTP errors, an unexpected target or an integrity
+mismatch stop verification.
+
+If the upload succeeded and verification timed out, check the public metadata
+and download before starting another workflow. From the immutable checkout with
+dependencies installed, use the current policy script and the manifest for the
+target package. For example, to verify the root package when the policy checkout
+is in the sibling directory named console-main, run the following.
+
+```sh
+PACKAGE_MANIFEST=package.json TARGET_SHA="$(git rev-parse HEAD)" \
+  node --import tsx ../console-main/scripts/confirm-publication.ts
+```
+
+When publishing fails, the workflow reports a short category from npm's private
+debug log and deletes the temporary log directory. A failure to get GitHub
+identity, a registry exchange error and a failure after exchange are different
+cases. Check the package-specific trusted publisher before retrying. Keep the
+original failure status and never upload npm debug logs as artifacts.
+
 ## Complete a partially created component release
 
 Component creation uses the locked Release Please library's strategies with the
