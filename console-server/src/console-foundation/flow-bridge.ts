@@ -3,6 +3,7 @@
 // Read-only over Flow-owned files; Flow stays the authority for run state.
 // Event ids are deterministic and hub projections deduplicate by id, so
 // re-bridging is state-safe; the bin also tracks sent ids across watch passes.
+import { createHash } from "node:crypto";
 const fs = require("node:fs");
 const path = require("node:path");
 const { DEFAULT_CONSOLE_RUNTIME_ROOT } = require("./runtime-root");
@@ -144,11 +145,19 @@ export async function deriveFlowRunEvents(runDir: string, options: FlowBridgeSco
   });
 
   const finalSequence = transitions.length + 2;
-  events.push(base(finalSequence, "process.progressed", state.updated_at ?? startedAt,
+  // Only the append-only transition history owns numeric IDs. A current
+  // observation can change without a transition, and its sequence will be
+  // reused by the next transition. Never hash our wall-clock fallback.
+  const revision = (value: unknown) => createHash("sha256")
+    .update(JSON.stringify([state.updated_at, transitions.length, value]))
+    .digest("hex").slice(0, 24);
+  const current = base(finalSequence, "process.progressed", state.updated_at ?? startedAt,
     state.next_action ? `Current state: ${state.next_action}` : `Current step: ${state.current_step}.`, {
       status: consoleStatus(state),
       currentStep: state.current_step,
-    }));
+    });
+  current.id = `evt-flowbridge-${runId}-current-${revision(current.payload)}`;
+  events.push(current);
 
   // Pipeline snapshot: sequence 0 sorts first; only emitted when definition.json exists
   const definitionPath = path.join(runDir, "definition.json");
@@ -157,11 +166,11 @@ export async function deriveFlowRunEvents(runDir: string, options: FlowBridgeSco
       const definition = readFlowJson<Record<string, unknown>>(runDir, options.allowedRunsRoot, "definition.json");
       const pipeline = buildPipeline(definition, state);
       // Attach Surface TrustReports to gate-expects whose evidence files carry TrustBundles.
-      await attachTrustReports(runDir, pipeline, options.allowedRunsRoot);
+      await attachTrustReports(runDir, pipeline, options.allowedRunsRoot, state.updated_at ?? transitions.at(-1)?.at ?? undefined);
       const pipelineEvent: FlowBridgeEvent = {
         schema: "kontour.console.event",
         version: "0.1",
-        id: `evt-flowbridge-${runId}-pipeline`,
+        id: `evt-flowbridge-${runId}-pipeline-${revision(pipeline)}`,
         type: "flow.pipeline.snapshot",
         occurredAt: state.updated_at ?? startedAt,
         producer: { id: "flow-bridge", product: "flow", name: "Flow run bridge", runId: `run-${runId}` },
@@ -204,7 +213,7 @@ export async function deriveFlowRunEvents(runDir: string, options: FlowBridgeSco
  * Graceful: any missing file, parse error, or derivation error is silently
  * skipped — the pipeline still renders without trust report data.
  */
-async function attachTrustReports(runDir: string, pipeline: Pipeline, allowedRunsRoot?: string): Promise<void> {
+async function attachTrustReports(runDir: string, pipeline: Pipeline, allowedRunsRoot?: string, snapshotAt?: string): Promise<void> {
   // Read the evidence manifest (evidence/manifest.json is the canonical location
   // in Flow 1.3+; the bridge only reads — Flow owns these files).
   const manifestPath = path.join(runDir, "evidence", "manifest.json");
@@ -225,7 +234,7 @@ async function attachTrustReports(runDir: string, pipeline: Pipeline, allowedRun
 
   // Lazily import buildTrustReport — keep the require dynamic so the CJS build
   // can tree-shake if surface is absent, and to avoid top-level async.
-  type BuildTrustReportFn = (bundle: Record<string, unknown>) => unknown;
+  type BuildTrustReportFn = (bundle: Record<string, unknown>, options: { now: Date }) => unknown;
   let buildTrustReport: BuildTrustReportFn | null = null;
   try {
     const surfaceMod = await import("@kontourai/surface");
@@ -310,7 +319,12 @@ async function attachTrustReports(runDir: string, pipeline: Pipeline, allowedRun
         if (buildTrustReport && bundleData &&
           Array.isArray(bundleData["claims"]) && Array.isArray(bundleData["evidence"])) {
           try {
-            (expect as PipelineGateExpect).trustReport = buildTrustReport(bundleData);
+            // A snapshot reports freshness at the recorded observation, never
+            // at each watch tick. Surface derives IDs and freshness from now.
+            const at = snapshotAt ?? matched["attached_at"];
+            if (typeof at === "string" && Number.isFinite(Date.parse(at))) {
+              (expect as PipelineGateExpect).trustReport = buildTrustReport(bundleData, { now: new Date(at) });
+            }
           } catch { /* derivation error — try fallback */ }
         }
 

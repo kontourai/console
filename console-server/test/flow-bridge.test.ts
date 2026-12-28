@@ -381,6 +381,8 @@ test("attachTrustReports: trust.bundle evidence in manifest produces trustReport
 
   const events = await deriveFlowRunEvents(runDir);
 
+  const replay = await deriveFlowRunEvents(runDir);
+  assert.deepEqual(replay[0], events[0], "watching a run must not re-date its trust evidence");
   // Find the pipeline snapshot event (sequence 0)
   const pipelineEvent = events.find((e: { type: string }) => e.type === "flow.pipeline.snapshot");
   assert.ok(pipelineEvent, "should have a pipeline snapshot event");
@@ -458,4 +460,37 @@ test("attachTrustReports: no manifest.json gracefully produces no trustReport", 
   assert.ok(expect_ !== undefined);
   // No trustReport — no crash
   assert.equal(expect_?.trustReport, undefined, "should not have trustReport when no manifest");
+});
+
+test("replay updates mutable snapshots without consuming the next transition ID", async () => {
+  const root = mkdtempSync(join(tmpdir(), "flow-bridge-replay-"));
+  const run = writeRun(root, "dev-7", sampleState);
+  writeFileSync(join(run, "definition.json"), JSON.stringify({ steps: [
+    { id: "implement", next: "verify" }, { id: "verify", next: null },
+  ] }));
+  const app = createConsoleHubServer({ rootDir: root, kontourRoot: root, port: 0 });
+  await new Promise((resolve: any) => app.listen({ port: 0 }, resolve));
+  const hub = `http://127.0.0.1:${app.server.address().port}`;
+  const sent = new Set<string>();
+  try {
+    assert.equal((await bridgeFlowRun(run, hub, {}, sent)).accepted, 6);
+    assert.equal((await bridgeFlowRun(run, hub, {}, sent)).accepted, 0);
+    writeRun(root, "dev-7", { ...sampleState, status: "blocked", next_action: "replace evidence" });
+    assert.equal((await bridgeFlowRun(run, hub, {}, sent)).accepted, 2);
+    const blocked = await fetch(hub + "/state").then(r => r.json());
+    assert.equal(blocked.pipeline.runStatus, "blocked");
+    writeRun(root, "dev-7", { ...sampleState, current_step: "verify", next_action: "verify",
+      updated_at: "2026-06-11T02:00:00Z",
+      transitions: [...sampleState.transitions, { type: "step", from_step: "implement", to_step: "verify" }],
+    });
+    assert.equal((await bridgeFlowRun(run, hub, {}, sent)).accepted, 3);
+    assert.ok(sent.has("evt-flowbridge-dev-7-5"));
+    await bridgeFlowRun(run, hub, {}, new Set<string>());
+    const latest = await fetch(hub + "/state").then(r => r.json());
+    assert.equal(latest.pipeline.currentStageId, "verify");
+    assert.equal(latest.source.acceptedEventCount, 11);
+  } finally {
+    await new Promise((resolve: any) => app.close(resolve));
+    require("node:fs").rmSync(root, { recursive: true, force: true });
+  }
 });
