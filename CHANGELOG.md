@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.11.0](https://github.com/kontourai/console/compare/v2.10.0...v2.11.0) (2026-12-28)
+
+
+### Features
+
+* distinguish failed checks from missing review evidence ([0bf4d0d](https://github.com/kontourai/console/commit/0bf4d0d6278033c35de6fc78112c367ce0c6dad2))
+* distinguish failed checks from missing review evidence ([#315](https://github.com/kontourai/console/issues/315)) ([ac3257c](https://github.com/kontourai/console/commit/ac3257c25990a0161630f449fecb4e8e5f3a3773))
+* explain blocked work and offer a one-command project review ([#317](https://github.com/kontourai/console/issues/317)) ([c245334](https://github.com/kontourai/console/commit/c245334812ccfc3c2ec6fd5ef0eb23611e0133d8))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @kontourai/console-core bumped from 0.5.0 to 0.6.0
+
 ## [2.10.0](https://github.com/kontourai/console/compare/v2.9.0...v2.10.0) (2026-12-28)
 
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/kontourai/console/compare/console-core-v0.5.0...console-core-v0.6.0) (2026-12-28)
+
+
+### Features
+
+* distinguish failed checks from missing review evidence ([0bf4d0d](https://github.com/kontourai/console/commit/0bf4d0d6278033c35de6fc78112c367ce0c6dad2))
+* distinguish failed checks from missing review evidence ([#315](https://github.com/kontourai/console/issues/315)) ([ac3257c](https://github.com/kontourai/console/commit/ac3257c25990a0161630f449fecb4e8e5f3a3773))
+* explain blocked work and offer a one-command project review ([#317](https://github.com/kontourai/console/issues/317)) ([c245334](https://github.com/kontourai/console/commit/c245334812ccfc3c2ec6fd5ef0eb23611e0133d8))
+
 ## [0.5.0](https://github.com/kontourai/console/compare/console-core-v0.4.0...console-core-v0.5.0) (2026-12-28)
 
 

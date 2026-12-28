@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0](https://github.com/kontourai/console/compare/console-server-v1.2.0...console-server-v1.3.0) (2026-12-28)
+
+
+### Features
+
+* explain blocked work and offer a one-command project review ([#317](https://github.com/kontourai/console/issues/317)) ([c245334](https://github.com/kontourai/console/commit/c245334812ccfc3c2ec6fd5ef0eb23611e0133d8))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @kontourai/console-core bumped from 0.5.0 to 0.6.0
+
 ## [1.2.0](https://github.com/kontourai/console/compare/console-server-v1.1.0...console-server-v1.2.0) (2026-12-28)
 
 
