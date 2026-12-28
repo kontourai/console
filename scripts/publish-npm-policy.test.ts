@@ -5,6 +5,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { createHash } from "node:crypto";
+import { confirmPublication, publishDiagnostic } from "./confirm-publication";
 
 const workflowDirectory = path.join(__dirname, "..", ".github", "workflows");
 const workflowPath = path.join(workflowDirectory, "publish-npm.yml");
@@ -22,8 +24,12 @@ test("primary npm publish path fails closed and confirms the released version", 
   assert.match(primary, /grep -Fq "E404"/);
   assert.match(primary, /grep -Eq "\(is not in this registry\|Not found\)"/);
   assert.match(primary, /npm publish --workspace "\$\{PACKAGE_WORKSPACE\}" --access public --provenance/);
-  assert.match(primary, /Confirmed \$\{PACKAGE_NAME\}@\$\{PACKAGE_VERSION\} on npm/);
-  assert.match(primary, /could not be confirmed on npm/);
+  const verify = primary.slice(primary.indexOf("- name: Verify Public Archive"));
+  assert.match(verify, /TARGET_SHA: .*needs.gate.outputs.target_sha/);
+  assert.match(verify, /run: node --import tsx \.\.\/console-main\/scripts\/confirm-publication\.ts/);
+  assert.doesNotMatch(verify, /npm publish|if:|continue-on-error/);
+  assert.match(primary, /trap .*confirm-publication\.ts diagnose .* ERR/);
+  assert.match(primary, /if: steps.published.outputs.published != 'true'/);
 
   assert.doesNotMatch(primary, /elif npm publish/);
   assert.doesNotMatch(primary, /::warning::Could not publish/);
@@ -171,4 +177,50 @@ test("target-tag authority is used for package-specific release gates", async ()
   assert.match(workflow, /if: startsWith\(inputs\.target_tag, 'v'\)/);
   assert.doesNotMatch(workflow, /startsWith\(github\.ref/);
   assert.doesNotMatch(workflow, /GITHUB_REF_NAME/);
+});
+
+const testManifest = {
+  name: "@example/tool", version: "1.2.3", gitHead: "abc",
+  dist: {
+    tarball: "https://registry.npmjs.org/@example/tool/-/tool-1.2.3.tgz",
+    integrity: "sha512-" + createHash("sha512").update("archive").digest("base64"),
+  },
+};
+
+test("publication tolerates delayed metadata and downloads using only public registry reads", async () => {
+  const reads: string[] = [];
+  const delays: number[] = [];
+  const replies = [new Response(null, { status: 404 }), Response.json(testManifest),
+    new Response(null, { status: 404 }), Response.json(testManifest), new Response("archive")];
+  await confirmPublication(testManifest.name, testManifest.version, "abc", async (url, init) => {
+    assert.equal(init?.method ?? "GET", "GET");
+    assert.equal(init?.redirect, "error");
+    reads.push(String(url));
+    return replies.shift()!;
+  }, async ms => { delays.push(ms); }, 3);
+  const manifest = "https://registry.npmjs.org/@example%2ftool/1.2.3";
+  assert.deepEqual(reads, [manifest, manifest, testManifest.dist.tarball, manifest, testManifest.dist.tarball]);
+  assert.deepEqual(delays, [30000, 30000]);
+});
+
+test("only absence retries, with bounded waits and no fallback for a different target", async () => {
+  let calls = 0;
+  const verify = (...results: Response[]) => confirmPublication(testManifest.name, testManifest.version, "abc",
+    async () => { calls++; return results.shift()!; }, async () => {}, 2);
+  await assert.rejects(verify(new Response(null, { status: 404 }), new Response(null, { status: 404 })), /could not be confirmed/);
+  assert.equal(calls, 2);
+  await assert.rejects(verify(new Response(null, { status: 403 })), /HTTP 403/);
+  await assert.rejects(verify(Response.json({ ...testManifest, gitHead: "other" })), /metadata/);
+  await assert.rejects(verify(Response.json({ ...testManifest, dist: { ...testManifest.dist, tarball: "https://example.org" } })), /metadata/);
+  await assert.rejects(verify(Response.json(testManifest), new Response("corrupt")), /integrity/);
+  assert.equal(calls, 7);
+});
+
+test("publish diagnostics never echo URLs, tokens or provider messages", () => {
+  assert.equal(publishDiagnostic("oidc Failed to fetch id_token secret"), "GitHub identity unavailable");
+  assert.equal(publishDiagnostic("POST 403 https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/private?secret"),
+    "npm identity exchange returned HTTP 403");
+  assert.equal(publishDiagnostic("oidc Failed token exchange request with body message: secret"), "npm identity exchange failed");
+  assert.equal(publishDiagnostic("oidc Successfully retrieved and set token secret"), "Publish failed after identity exchange");
+  assert.doesNotMatch(publishDiagnostic("unrecognized secret"), /secret/);
 });
