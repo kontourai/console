@@ -36,3 +36,20 @@ test("missing data never renders a false success", async ({page}) => {
   await expect(page.getByRole("status")).toContainText("Review unavailable");
   await expect(page.getByRole("link")).toHaveCount(0);
 });
+
+test("expired results stay historical and a failed refresh cannot reuse a passing body", async ({ page }) => {
+  const json = {
+    schema: "kontour.initiatives/1", observedAt: 100, refreshBy: 101,
+    projects: [{ name: "Orchard", phase: "monitored", next: "Confirm dates.", href: "https://example.org/",
+      checks: [{label: "Delivery", state: "pass"}] }],
+  };
+  let status = 200;
+  await page.route("**/review.json", route => route.fulfill({ status, json }));
+  await page.goto("/review");
+  await expect(page.getByRole("heading", { name: "All checks passed at review" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Refresh due");
+  status = 503;
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("Review unavailable");
+  await expect(page.getByRole("link")).toHaveCount(0);
+});

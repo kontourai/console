@@ -15,7 +15,10 @@ export default function LocalReview() {
   useEffect(() => {
     const request = new AbortController();
     fetch("/review.json", { cache: "no-store", credentials: "omit", redirect: "error", signal: request.signal })
-      .then(response => response.json()).then(data => {
+      .then(response => {
+        if (!response.ok) throw new Error("Review unavailable");
+        return response.json();
+      }).then(data => {
         if (request.signal.aborted) return;
         setReview(parseInitiativeReview(data));
         setNow(Date.now());
@@ -49,7 +52,7 @@ export default function LocalReview() {
     <section className="review-brief" aria-label="Portfolio at review">
       <div>
         <p className="console-kicker">Portfolio review</p>
-        <h1>{!checks.length ? "Rehearsals only" : !open ? "All checks passed" :
+        <h1>{!checks.length ? "Rehearsals only" : !open ? "All checks passed at review" :
           open + (open === 1 ? " open check" : " open checks")}</h1>
         <p role="status">{stale ? "Refresh due. Review again before acting." :
           "Refresh by " + new Date(refreshBy).toLocaleString()}</p>
