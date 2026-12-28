@@ -3,7 +3,7 @@
 const {
   DEFAULT_HOST,
   DEFAULT_PORT,
-  createReviewServer, resolveUiDistDir,
+  createReviewServer, createExampleReviewServer, resolveUiDistDir,
   createConsoleHubServer
 } = require("../src/console-foundation/console-hub-server");
 const path = require("node:path");
@@ -21,7 +21,7 @@ function main(argv: string[]) {
   const command = argv[2] || "help";
   if (command === "review") {
     void review(argv.slice(3)).catch(() => {
-      console.error("Supply one valid review snapshot on stdin and a built Console UI.");
+      console.error("Use kontour review --demo or supply one valid snapshot on stdin. Build the Console UI first.");
       process.exitCode = 2;
     });
     return;
@@ -36,7 +36,17 @@ function main(argv: string[]) {
 }
 
 async function review(args: string[]) {
-  if (args.length || process.stdin.isTTY || !require("node:fs").existsSync(path.join(resolveUiDistDir({}), "index.html"))) throw new Error();
+  const demo = args.length === 1 && args[0] === "--demo";
+  if (!require("node:fs").existsSync(path.join(resolveUiDistDir({}), "index.html"))) throw new Error();
+  if (!demo && (args.length || process.stdin.isTTY)) throw new Error();
+  const server: import("node:http").Server = demo ? createExampleReviewServer() : createReviewServer(await readSnapshot());
+  server.listen(0, DEFAULT_HOST, () => {
+    const address = server.address();
+    if (address && typeof address !== "string") console.log("Local Console review · http://" + DEFAULT_HOST + ":" + address.port + "/review");
+  });
+}
+
+async function readSnapshot() {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of process.stdin) {
@@ -44,11 +54,7 @@ async function review(args: string[]) {
     if (size > 256 * 1024) throw new Error();
     chunks.push(chunk);
   }
-  const server: import("node:http").Server = createReviewServer(JSON.parse(Buffer.concat(chunks).toString("utf8")));
-  server.listen(0, DEFAULT_HOST, () => {
-    const address = server.address();
-    if (address && typeof address !== "string") console.log("Local Console review · http://" + DEFAULT_HOST + ":" + address.port + "/review");
-  });
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
 function serve(options: ServeOptions): void {
@@ -130,6 +136,7 @@ function requiredValue(args: string[], index: number, label: string): string {
 
 function printUsage() {
   console.error(`Usage: kontour serve [--host 127.0.0.1] [--port 3737] [--kontour-root ${DEFAULT_CONSOLE_RUNTIME_ROOT}] [--no-ui]`);
+  console.error("       kontour review --demo");
   console.error("       kontour review < snapshot.json");
   console.error("Deprecated suite entry point: install @kontourai/cli and use `kontour console serve`. This legacy alias will not be removed before Console 3.0.");
 }

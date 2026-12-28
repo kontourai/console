@@ -1006,7 +1006,13 @@ Surface says: the same question resolves as matched on the next inquiry — inqu
 
 This lifecycle requires no changes to Survey review machinery. The `inquiry_unsupported_gap` and `mapping_proposal` kinds are new values in the `ReviewItemProjection.kind` vocabulary; Survey's candidate-to-review path handles them as additional item types through the existing workbench.
 
+## Projected checks and recorded outcomes
+
+When a Flow projection lists a gate in `preview_gate_ids`, its displayed outcome is a computation over current inputs. Console excludes that preview from invocation and refusal counts. A recorded route back remains evidence of an earlier invocation. Older projections can omit this field. Console preserves the existing indeterminate state when those projections cannot establish whether a gate ran.
+
 ## Local initiative review
+
+Run `kontour review --demo` with the built Console executable to try the same reader with fictional projects. The server marks this example in the HTTP response. It has no outbound handoff links. Normal snapshots still use `kontour review < snapshot.json` and the original schema.
 
 A producer can present a [bounded JSON snapshot](../examples/initiative-review.json) to a local operator. This is a standalone read model. It never enters the event stream. Use `parseInitiativeReview` from Console Core to check it before display.
 

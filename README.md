@@ -23,6 +23,19 @@ This repo ships local-first Console foundation code alongside the product contex
 
 ![Console local operating plane showing a replayed process flow with passed and waiting gates, claims, and an active process](docs/assets/console-operating-plane.png)
 
+## Which release needs attention first?
+
+With Node 22 or newer, try this checkout in one terminal. No account or running hub is needed.
+
+```sh
+npm ci && npm run build
+node console-server/dist/bin/kontour.js review --demo
+```
+
+Open the printed local link. **Checkout** has a failed receipt check. Choose **Missing or stale** to see why **Delivery tracker** still needs a phone recording. The five check results are fictional. Console validates, groups and prioritizes them locally. It runs no checkout or phone tests. Stop with Ctrl+C.
+
+The demo flag is new in this checkout. For your own checks, [supply a snapshot](#review-a-local-project-snapshot). To compare how two bridges handle the same retry, [run the recovery experiment](docs/examples/golden-demo.md#check-the-fix-against-the-published-bridge).
+
 ## Install / npx
 
 Requires Node.js 22 or newer.

@@ -393,3 +393,19 @@
 }
 .review-more button:hover { text-decoration: underline; }
 .focus-request .focus-limit { margin-bottom: 0; }
+
+.review-example {
+  color: var(--k-text-muted); margin-block: var(--k-space-4) 0;
+  font: 500 var(--k-text-sm)/1.4 var(--k-font-mono);
+}
+.review-priority {
+  display: flex; align-items: center; gap: var(--k-space-3); flex-wrap: wrap;
+  background: color-mix(in srgb, var(--k-brand) 9%, var(--k-panel));
+  border-radius: var(--k-radius-md); margin-bottom: var(--desk-gap);
+  padding: var(--k-space-3) var(--k-space-4); overflow-wrap: anywhere;
+}
+.review-priority button {
+  cursor: pointer; border: 0; background: transparent; color: var(--k-brand);
+  margin-left: auto; padding: var(--k-space-2); font-weight: 650; overflow-wrap: anywhere;
+}
+.review-priority button:hover { text-decoration: underline; }

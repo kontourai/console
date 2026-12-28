@@ -156,6 +156,8 @@ export interface FlowProjectionLike {
   run: { run_id: string; definition_id: string | null; updated_at: string | null };
   definition: { id: string | null } | null;
   gates: ReadonlyArray<FlowProjectionGate>;
+  /** Computed previews without a persisted gate outcome. Older producers omit this. */
+  preview_gate_ids?: readonly string[];
   evidence: ReadonlyArray<FlowProjectionEvidence>;
   transitions: ReadonlyArray<FlowProjectionTransition>;
   route_backs: ReadonlyArray<FlowProjectionRouteBack>;
@@ -601,11 +603,15 @@ export function createGateScorecardProjection(): GateScorecardProjection {
       const runId = projection.run?.run_id;
       runsByFlow.set(flow, (runsByFlow.get(flow) ?? 0) + 1);
 
+      // A computed preview may look like a real refusal. Still fold durable
+      // route-back history below, even after an outcome has been cleared.
+      const previews = new Set(Array.isArray(projection.preview_gate_ids) ? projection.preview_gate_ids : []);
       const invokedThisRun = new Set<string>();
       for (const gate of projection.gates ?? []) {
         const gateId = gate?.id;
         if (!nonEmpty(gateId)) continue;
         const entry = ensure(flow, gateId);
+        if (previews.has(gateId)) continue;
         const status = normalizeStatus(gate.status);
         if (IDLE_STATUSES.has(status)) continue; // no verdict — never an invocation
         if (!gateWasProvablyReached(gate, status)) {

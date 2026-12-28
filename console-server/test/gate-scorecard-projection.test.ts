@@ -542,3 +542,18 @@ test("DRIFT: regenerating the fixtures against the INSTALLED @kontourai/flow rep
     fs.rmSync(outDir, { recursive: true, force: true });
   }
 });
+
+test("a preview is not a recorded refusal, even with an open gate and a computed route back", () => {
+  const projection = proj({
+    gates: [gate({id: "verify", status: "route-back", is_open: true})],
+    preview_gate_ids: ["verify"],
+  });
+  const get = (input: FlowProjectionLike) => entryFor(fold([input]), "builder.build", "verify");
+  assert.equal(get(projection).state, "never_invoked");
+  assert.equal(get(projection).refusals, 0);
+  assert.equal(get({...projection, preview_gate_ids: undefined}).invocations, 1);
+  const prior = get({...projection, route_backs: [{id: "t", gate_id: "verify", source: "transition"}]});
+  assert.equal(prior.invocations, 1);
+  assert.equal(prior.route_backs, 1);
+  assert.equal(prior.refusals, 0);
+});
