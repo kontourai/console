@@ -3991,20 +3991,3 @@ button.glance-stat:hover { border-color: var(--k-line-strong); }
   color: var(--dim);
   white-space: nowrap;
 }
-
-.local-review { max-width: 72rem; display: grid; gap: var(--k-space-5); }
-.local-review .ov-section { min-width: 0; }
-.local-review p, .local-review h1 { margin: 0; }
-.local-review [role="status"] { color: var(--k-text-muted); }
-.local-review [role="group"] { display: flex; flex-wrap: wrap; gap: var(--k-space-2); }
-.local-review [aria-pressed] {
-  background: var(--k-panel); color: var(--k-text); cursor: pointer;
-  border: 1px solid var(--k-line-strong); border-radius: var(--k-radius-sm);
-  padding: var(--k-space-2) var(--k-space-3); font-size: var(--k-text-md);
-}
-.local-review [aria-pressed="true"] { color: var(--k-action-contrast); background: var(--k-action); }
-.review-projects {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: var(--k-space-4); align-items: start;
-}
-.review-projects a { color: var(--k-brand); font-size: var(--k-text-sm); }

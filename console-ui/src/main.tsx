@@ -11,6 +11,7 @@ import "@xyflow/react/dist/base.css";
 // browser suite, not a special-cased fork.
 import "@kontourai/console-ui/board.css";
 import "./styles.css";
+import "./workspace.css";
 
 // A private snapshot needs neither the graph renderer nor the live hub client.
 const Root = location.hostname === "127.0.0.1" && location.pathname === "/review"

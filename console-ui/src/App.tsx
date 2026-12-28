@@ -362,7 +362,7 @@ export default function App() {
   }
 
   return (
-    <main className="shell">
+    <main className="shell console-workspace">
       <ConnectionBar
         draftHubUrl={draftHubUrl}
         draftAuthToken={draftAuthToken}
@@ -385,6 +385,7 @@ export default function App() {
         <ViewTab view="telemetry" current={view} href={pathForView("telemetry")} label="Telemetry" onSelect={selectView} />
         <ViewTab view="economics" current={view} href={pathForView("economics")} label="Economics" onSelect={selectView} />
       </nav>
+      <div className="console-content">
       {view === "overview" ? (
         <OverviewSection
           state={state}
@@ -462,6 +463,7 @@ export default function App() {
           lastLiveAt={lastTelemetryUpdated?.telemetry?.generatedAt || null}
         />
       )}
+      </div>
     </main>
   );
 }
@@ -495,6 +497,15 @@ function ViewTab({
         onSelect(view);
       }}
     >
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+        <path d={({
+          overview: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+          board: "M3 4h4v16H3zM10 4h4v10h-4zM17 4h4v13h-4z",
+          operate: "M3 3h6v6H3zM15 15h6v6h-6zM6 9v9h9M15 6h6M18 3v6",
+          telemetry: "M2 12h5l3-8 4 16 3-8h5",
+          economics: "M3 20h18M6 16v-4M12 16V8M18 16V4",
+        })[view]} />
+      </svg>
       {label}
     </a>
   );

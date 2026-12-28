@@ -84,3 +84,9 @@ import "@kontourai/console-ui/project-review.css";
 ```
 
 Use a prevalidated project from the [local review contract](../docs/specs/projection-schema.md#local-initiative-review). The component accepts the project without a destination. The host owns the optional handoff and the audience. Derive a separately authorized public summary before rendering a public page. Hiding fields in CSS cannot protect them.
+
+## Work through the overview
+
+Use the decision queue first. Each row leads to the relevant work item. Expand Data feeds to distinguish a quiet feed from a missing producer. Any reported alerts appear before worker activity. The desktop sidebar and compact phone navigation preserve the same links and browser history.
+
+In a local snapshot, filter the project index by open checks or rehearsals and select a project. The detail pane shows unresolved evidence and the producer's next step above the expandable check list. A link opens the owning product. Approval, publication and collection stay there.

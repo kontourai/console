@@ -244,6 +244,7 @@ test("the Overview renders the owner queue FIRST and the fleet content below it;
   assert.ok(queueAt >= 0, "owner queue must render on the default surface");
   assert.ok(fleetAt === -1 || queueAt < fleetAt, "owner queue renders before the fleet grid");
   assert.ok(needsYouAt === -1 || queueAt < needsYouAt, "owner queue renders before the triage wall");
+  assert.ok(needsYouAt === -1 || needsYouAt < fleetAt, "reported alerts precede routine activity");
 });
 
 test("deriveOwnerQueue treats an empty state as absent and a populated state as computed", () => {

@@ -19,10 +19,20 @@ test("local review keeps summaries separate and never connects to a stored hub",
   await expect(page.getByRole("listitem").first()).toContainText("Dates");
   await page.getByRole("button", { name: "Open checks" }).click();
   await expect(page.getByRole("link")).toHaveAttribute("href", "https://example.org/tasks");
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: /Field test/ }).click();
+  await expect(page.getByRole("article", {name: "Field test"})).toBeVisible();
   await page.getByRole("button", { name: "Rehearsals" }).click();
   await expect(page.getByRole("article")).toHaveCount(1);
-  await expect(page.getByText("Field test")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Field test" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(calls.length).toBeGreaterThan(0);
   expect(calls.every(u => new URL(u).pathname === "/review.json")).toBe(true);
+});
+
+test("missing data never renders a false success", async ({page}) => {
+  await page.route("**/review.json", route => route.fulfill({ json: { projects: [] } }));
+  await page.goto("/review");
+  await expect(page.getByRole("status")).toContainText("Review unavailable");
+  await expect(page.getByRole("link")).toHaveCount(0);
 });
