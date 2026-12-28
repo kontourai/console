@@ -31,6 +31,9 @@ describe("Structural grounding proof", () => {
       const result = answer(query) as GroundedAnswer;
       assert.equal(result.bundle.claims.length, 1);
       assert.equal(result.bundle.claims[0].status, "verified");
+      const policy = result.bundle.policies.find((p) => p.id === result.bundle.claims[0].verificationPolicyId);
+      assert.equal(policy?.validityRule.kind, "historical");
+      assert.ok(policy?.requiredMethods?.includes("attestation"));
     });
 
     it("bundle has real evidence tracing to the source record", () => {

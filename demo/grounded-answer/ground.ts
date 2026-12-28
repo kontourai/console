@@ -17,7 +17,8 @@
 import { buildSurveyTrustBundle } from "@kontourai/survey";
 import { buildTrustReport } from "@kontourai/surface";
 import type { SurveyInput } from "@kontourai/survey";
-import type { TrustBundle, TrustReport, VerificationPolicy } from "@kontourai/surface";
+import { bindReviewPolicy } from "./review-policy.js";
+import type { TrustBundle, TrustReport } from "@kontourai/surface";
 import type { SourceRecord } from "./corpus.js";
 
 /** What the query asked to be grounded — the requested binding. */
@@ -238,25 +239,8 @@ export function groundValue(
   // source's CURRENT content hash; without one, the snapshot is the current state. When the
   // live hash differs, buildTrustReport() derives "stale", the panel renders
   // "Needs refresh", and a freshness-breach transparency gap appears.
-  const commitPolicy: VerificationPolicy = {
-    id: `policy.${binding.claimType}.commit`,
-    claimType: binding.claimType,
-    requiredEvidence: [],
-    acceptanceCriteria: [
-      "the grounding snapshot's integrity-ref still matches the source's current content hash",
-    ],
-    reviewAuthority: "revenue-ops",
-    // commit-validity: the grounding is valid only while its content hash holds.
-    validityRule: { kind: "commit" },
-    stalenessTriggers: ["source content hash advanced past the grounding snapshot"],
-    conflictRules: [],
-    impactLevel: "high",
-  };
-  bundle.policies = [...bundle.policies, commitPolicy];
-  const currentIntegrityRef = opts?.currentIntegrityRef ?? snapshotHash;
-  for (const c of bundle.claims) {
-    c.currentIntegrityRef = currentIntegrityRef;
-  }
+  const claim = bindReviewPolicy(bundle, claimId, "commit");
+  claim.currentIntegrityRef = opts?.currentIntegrityRef ?? snapshotHash;
 
   const report = buildTrustReport(bundle, { id: `report.${claimId}`, now: new Date() });
 

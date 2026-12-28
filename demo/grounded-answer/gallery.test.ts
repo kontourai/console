@@ -435,6 +435,16 @@ describe("freshness is derived from the content hash, not the outcome", () => {
   const claimStatus = (opts: Parameters<typeof groundValue>[2]) =>
     groundValue(b, beta, opts).report.claims[0].status;
 
+  it("keeps Survey's attestation requirement when binding source freshness", () => {
+    const { bundle } = groundValue(b, beta);
+    const source = bundle.policies.find((p) => p.id === "survey.review-outcome.v1");
+    const effective = bundle.policies.find((p) => p.id === bundle.claims[0].verificationPolicyId);
+    assert.equal(source?.validityRule.kind, "manual");
+    assert.equal(effective?.validityRule.kind, "commit");
+    assert.ok(effective?.requiredMethods?.includes("attestation"));
+    assert.ok(source?.acceptanceCriteria.every((c) => effective.acceptanceCriteria.includes(c)));
+  });
+
   it("a current hash that matches the grounding snapshot is verified", () => {
     assert.equal(claimStatus({ currentIntegrityRef: beta.contentHash }), "verified");
     assert.equal(claimStatus(undefined), "verified", "no live hash: the snapshot is current");

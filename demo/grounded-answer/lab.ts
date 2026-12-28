@@ -14,7 +14,8 @@
 import { buildSurveyTrustBundle } from "@kontourai/survey";
 import { buildTrustReport } from "@kontourai/surface";
 import type { SurveyInput } from "@kontourai/survey";
-import type { TrustBundle, TrustReport, VerificationPolicy } from "@kontourai/surface";
+import { bindReviewPolicy } from "./review-policy.js";
+import type { TrustBundle, TrustReport } from "@kontourai/surface";
 import type { SalesRecord } from "./sales-system.js";
 
 export interface ClaimRequest {
@@ -166,23 +167,9 @@ export function groundClaim(
   // a "verified" claim CANNOT be produced without a review outcome with actor + reviewedAt.
   const bundle = buildSurveyTrustBundle(surveyInput);
 
-  // Survey emits no verification policy, and Surface 2.x+ reports a verified claim without
-  // one as a blocking `no-verification-policy` gap. A SalesRecord carries no content hash,
-  // so commit validity cannot be evaluated here (Surface reports that as a blocking gap too),
-  // and this path models no restatement: the closed quarter's figure is treated as historical.
-  // The gallery path (ground.ts) has content hashes and uses commit validity.
-  const historicalPolicy: VerificationPolicy = {
-    id: `policy.${request.claimType}.historical`,
-    claimType: request.claimType,
-    requiredEvidence: [],
-    acceptanceCriteria: ["the amount is read from the system-of-record entry for the stated quarter"],
-    reviewAuthority: "revenue-ops",
-    validityRule: { kind: "historical" },
-    stalenessTriggers: [],
-    conflictRules: [],
-    impactLevel: "high",
-  };
-  bundle.policies = [...bundle.policies, historicalPolicy];
+  // A closed quarter without a content hash is historical. The gallery
+  // checks current source hashes instead. Both require Survey's review.
+  bindReviewPolicy(bundle, claimId, "historical");
 
   // REAL surface report — derives the TrustReport from the Hachure TrustBundle.
   const report = buildTrustReport(bundle, {
