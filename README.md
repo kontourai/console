@@ -110,6 +110,8 @@ node console-server/dist/bin/kontour.js review < docs/examples/initiative-review
 
 Open the printed loopback URL. Expand any project to see each reported check. Rehearsals stay separate from monitored totals. A dated result remains historical after the refresh deadline. Stop with Ctrl+C and pipe a new snapshot to refresh.
 
+The viewer counts checks once and excludes rehearsals. Use **Failed or invalid** to investigate a reported problem and **Missing or stale** to request fresh evidence. A project can appear in both filters. The focused project keeps all its checks visible for context. Console Core exposes the same breakdown through `summarizeInitiativeReview` after parsing.
+
 Use only reviewed input on a trusted machine. Other local users can read the snapshot while the viewer is running. The viewer accepts at most 256 KiB, uses an available port on 127.0.0.1 and serves the bundled UI with one in-memory snapshot. It ignores stored hub connections and hosted configuration. It has no record, telemetry, ingestion or mutation routes. See the [snapshot fields](docs/specs/projection-schema.md#local-initiative-review) and [single-project component](console-ui/README.md#show-one-project).
 
 ## See it locally

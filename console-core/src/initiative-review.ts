@@ -57,3 +57,20 @@ export function parseInitiativeReview(input: unknown, now = Date.now()): Initiat
   }
   return data;
 }
+
+// Counts are checks, never projects. One project can need both a fix and new evidence.
+type State = InitiativeReview["projects"][number]["checks"][number]["state"];
+export function summarizeInitiativeReview(review: InitiativeReview) {
+  const counts: Record<State, number> = { pass: 0, fail: 0, invalid: 0, stale: 0, missing: 0 };
+  const projects = review.projects.map(project => {
+    let failures = 0, evidence = 0;
+    for (const { state } of project.checks) {
+      counts[state]++;
+      if (state === "fail" || state === "invalid") failures++;
+      if (state === "stale" || state === "missing") evidence++;
+    }
+    const priority = failures ? 0 : evidence ? 1 : project.phase === "rehearsal" ? 3 : 2;
+    return { project, failures, evidence, priority };
+  }).sort((a, b) => a.priority - b.priority);
+  return { projects, counts, failures: counts.fail + counts.invalid, evidence: counts.stale + counts.missing };
+}
